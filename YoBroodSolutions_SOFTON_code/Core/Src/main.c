@@ -20,8 +20,26 @@ int moving_counter_2 = 0;
 int moving_counter_3 = 0;
 int moving_counter_4 = 0;
 
-void main_test(void);
 
+const float centerX = 160.0f;
+const float centerY = 120.0f;
+const float radius = 50.0f;
+
+
+float angle = 0.0f;
+const float speed = 0.01f;
+const float lineLengthAngle = 0.6f;
+
+uint32_t lastFrameTime = 0;
+const uint32_t frameInterval = 16;
+
+int prevx1, prevy1, prevx2, prevy2;
+
+#define PI 3.14159265f
+#define TWO_PI (2.0f * PI)
+
+void main_test(void);
+void update_animation(void);
 
 int main(void)
 {
@@ -43,16 +61,16 @@ int main(void)
         //UB_VGA_SetPixel(i, 239, VGA_COLOR_BLACK);
     }
 
-    API_draw_line(150, 50, 300, 178, VGA_COLOR_BLUE, 0, 0);
-    API_draw_line(315, 215, 20, 150, VGA_COLOR_RED, 0, 0);
-    API_draw_line(315, 215, 315, 150, VGA_COLOR_MAGENTA, 0, 0);
-    API_draw_line(315, 215, 20, 215, VGA_COLOR_CYAN, 0, 0);
+    API_draw_line(150, 50, 300, 178, VGA_COLOR_BLUE, 5, 0);
+    API_draw_line(315, 215, 20, 150, VGA_COLOR_RED, 5, 0);
+    API_draw_line(315, 215, 315, 150, VGA_COLOR_MAGENTA, 10, 0);
+    API_draw_line(315, 230, 20, 230, VGA_COLOR_CYAN, 5, 0);
 
 
-    API_draw_rectangle(20, 20, 100, 200, VGA_COLOR_BLUE, 0, 0, 0);
+    //API_draw_rectangle(20, 20, 100, 200, VGA_COLOR_BLUE, 0, 0, 0);
 
 
-    API_draw_line(20, 20, 50, 70, VGA_COLOR_BLACK, 15, 0);
+    API_draw_line(20, 20, 50, 70, VGA_COLOR_BLACK, 10, 0);
     
 
 
@@ -113,10 +131,40 @@ int main(void)
         // }
         // HAL_Delay(20);
 
-        main_test();
+        //main_test();
+        update_animation();
 
     }
 
+}
+
+void update_animation(void)
+{
+    uint32_t currentTime = HAL_GetTick();
+
+    if(currentTime - lastFrameTime >= frameInterval)
+    {
+        API_draw_line(prevx1, prevy1, prevx2, prevy2, VGA_COLOR_WHITE, 10, 0);
+        lastFrameTime = currentTime;
+
+        angle += speed;
+        if(angle >= TWO_PI)
+        {
+            angle -= TWO_PI;
+        }
+
+        int x1 = (int)roundf(centerX);
+        int y1 = (int)roundf(centerY);
+        int x2 = (int)roundf(centerX + radius * cosf(angle));
+        int y2 = (int)roundf(centerY + radius * sinf(angle));
+
+        prevx1 = x1; 
+        prevy1 = y1;
+        prevx2 = x2;
+        prevy2 = y2;
+
+        API_draw_line(x1, y1, x2, y2, VGA_COLOR_CYAN, 10, 0);
+    }
 }
 
 void main_test(void)

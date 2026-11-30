@@ -128,8 +128,6 @@ void MX_GPIO_Init(void);
 void MX_DMA_Init(void);
 void API_internalcall_setpixel(uint16_t xp, uint16_t yp, uint8_t color);
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
-int API_internalcall_drawLineH(int x_1, int y_1, int x_2, int y_2, int color);
-int API_internalcall_drawLineV(int x_1, int y_1, int x_2, int y_2, int color);
 
 
 

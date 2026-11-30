@@ -101,156 +101,250 @@ int API_draw_rectangle(int x, int y, int width, int height, int color, int fille
 
   // We draw the lines of the rectangle with API_draw_line
   // First we start with the upper left coordinate, and then draw the rest of the lines clockwise
-  error_code = API_draw_line(x, y, x + width, y, color, 0, 0);
-  error_code = API_draw_line(x + width, y, x + width, y + height, color, 0, 0);
-  error_code = API_draw_line(x + width, y + height, x, y + height, color, 0, 0);
-  error_code = API_draw_line(x, y + height, x, y, color, 0, 0);
+  error_code = API_draw_line(x, y, x + width, y, color, 1, 0);
+  error_code = API_draw_line(x + width, y, x + width, y + height, color, 1, 0);
+  error_code = API_draw_line(x + width, y + height, x, y + height, color, 1, 0);
+  error_code = API_draw_line(x, y + height, x, y, color, 1, 0);
 
   return error_code;
 }
 
 
-// TODO: weight needs to be realised
+
+// // Adaptation of Bresenham's line drawing algorithm, (soon te be) optimised for c-code execution
+// // This function specifically draws the horizontal lines
+// int API_draw_line(int x_1, int y_1, int x_2, int y_2, int color, int weight, int reserved)
+// {
+//   int error_code = 0;
+
+//   // Calculate x and y delta's
+//   int dx = abs(x_2 - x_1);
+//   int dy = abs(y_2 - y_1);
+//   // Calculate the step needed for every octant, in each octant, either x or y is dominant, so we calculate
+//   // sx (stepx) and sy (stepy) now for later use, when we have determined if the line is vertical or horizontal
+//   int sx = (x_1 < x_2) ? 1 : -1;
+//   int sy = (y_1 < y_2) ? 1 : -1;
+
+//   // Remember the starting values for x and y
+//   int x = x_1;
+//   int y = y_1;
+
+//   // If the x difference is bigger than the y difference, it means the line to be drawn is considered horizontal
+//   if (dx >= dy)
+//   {
+//     // Calculate the first pixel change needed to draw the line
+//     int p = 2 * dy - dx;
+
+//     for(int i = 0; i <= dx; i++)
+//     {
+//       // Draw the current line coordinate to the framebuffer
+//       API_internalcall_setpixel(x, y, color);
+
+//       // If there is a change needed, P would be 0 or higher
+//       if(p >= 0)
+//       {
+//         // Add sy to y, sy is either 1 or -1, depending in which octant the line has to be drawn
+//         y += sy;
+//         // Calculate the next value of p
+//         p -= 2 * dx;
+//       }
+//       // Calculate the rest of the next value of p, this part always has to be calculated, no matter the value of p
+//       p += 2 * dy;
+//       // Increment x by either 1 or -1s
+//       x += sx;
+//     }
+
+
+
+//   // If the x difference is not bigger than the y difference, it means the line to be drawn is considered vertical
+//   } else {
+//     // Calculate the first pixel change needed to draw the line
+//     int p = 2 * dx - dy;
+
+//     for(int i = 0; i <= dy; i++)
+//     {
+//       // Draw the current line coordinate to the framebuffer
+//       API_internalcall_setpixel(x, y, color);
+
+//       if(p >= 0)
+//       {
+//         // Add sx to x, it is either 1 or -1, depending on the octant to be drawn
+//         x += sx;
+//         // Calculate the value of p
+//         p -= 2 * dy;
+//       }
+//       // Calculate the rest of the value of P, this part always has to be calculated, no matter the value of p
+//       p += 2 * dx;
+//       // Add either 1 or -1 to y, depends in which octant the line has to be drawn
+//       y += sy;
+//     }
+//   }
+
+//   return error_code;
+// }
+
+
+
+static int isqrt(int n)
+{
+  if (n <= 0) return 0;
+  int res = 0;
+  int bit = 1 << 30;
+
+  while (bit > n)
+    bit >>= 2;
+
+  while (bit != 0)
+  {
+    if (n >= res + bit)
+    {
+      n -= res + bit;
+      res = (res >> 1) + bit;
+    }
+    else
+    {
+      res >>= 1;
+    }
+    bit >>= 2;
+  }
+  return res;
+}
+
+// Jouw eigen 1-pixel Bresenham-functie als bouwsteen
+static void draw_single_line(int start_x, int start_y, int dx, int dy, int sx, int sy, int color)
+{
+  int x = start_x;
+  int y = start_y;
+
+  if (dx >= dy)
+  {
+    int p = 2 * dy - dx;
+    for (int i = 0; i <= dx; i++)
+    {
+      API_internalcall_setpixel(x, y, color);
+      if (p >= 0)
+      {
+        y += sy;
+        p -= 2 * dx;
+      }
+      p += 2 * dy;
+      x += sx;
+    }
+  }
+  else
+  {
+    int p = 2 * dx - dy;
+    for (int i = 0; i <= dy; i++)
+    {
+      API_internalcall_setpixel(x, y, color);
+      if (p >= 0)
+      {
+        x += sx;
+        p -= 2 * dy;
+      }
+      p += 2 * dx;
+      y += sy;
+    }
+  }
+}
+
 int API_draw_line(int x_1, int y_1, int x_2, int y_2, int color, int weight, int reserved)
 {
   int error_code = 0;
 
+  int dx = abs(x_2 - x_1);
+  int dy = abs(y_2 - y_1);
+  int sx = (x_1 < x_2) ? 1 : -1;
+  int sy = (y_1 < y_2) ? 1 : -1;
 
-  if(abs(x_2 - x_1) > abs(y_2 - y_1))
+
+  // Bereken hoeveel loodrechte stappen nodig zijn voor de gewenste lijndikte
+  int ed = isqrt(dx * dx + dy * dy);
+  if (ed == 0) ed = 1;
+  int dominant = (dx >= dy) ? dx : dy;
+  int steps = (weight * dominant + ed / 2) / ed;
+  if (steps < 1) steps = 1;
+
+  // Richting loodrecht (90 graden) op de lijn
+  int pdx = dy;
+  int pdy = dx;
+  int psx = -sy;
+  int psy = sx;
+
+  int start_x = x_1;
+  int start_y = y_1;
+  int half = steps / 2;
+
+  if (dx >= dy)
   {
-    // If weight == 0, no thickness is being applied, we draw the line normally
-    if(weight == 0)
+    // Loodrechte lijn wordt gedomineerd door de y-as (pdy >= pdx)
+    int perr = 2 * pdx - pdy;
+
+    // 1. Stap eerst half terug zodat de lijn gecentreerd om (x_1, y_1) ligt
+    for (int i = 0; i < half; i++)
     {
-      error_code = API_internalcall_drawLineH(x_1, y_1, x_2, y_2, color);
-    } else {
-      // If thickness is wanted, we draw weight amount of lines, we want to draw the same amount
-      // of lines on either side of the specified coordinates, so we start i with -weight, and count
-      // towards positive weight
-      for(int i = -weight; i < weight; i++)
+      start_y -= psy;
+      if (perr >= 0)
       {
-        error_code = API_internalcall_drawLineH(x_1 + i, y_1, x_2 + i, y_2, color);
+        start_x -= psx;
+        perr -= 2 * pdy;
       }
+      perr += 2 * pdx;
     }
-    
-  } else {
-    if(weight == 0)
+
+    // 2. Teken alle parallelle lijnen over de loodrechte breedte
+    perr = 2 * pdx - pdy;
+    for (int i = 0; i < steps; i++)
     {
-      error_code = API_internalcall_drawLineV(x_1, y_1, x_2, y_2, color);
-    } else {
-      for(int i = -weight; i < weight; i++)
+      draw_single_line(start_x, start_y, dx, dy, sx, sy, color);
+
+      if (i == steps - 1) break;
+
+      start_y += psy;
+      if (perr >= 0)
       {
-        error_code = API_internalcall_drawLineV(x_1 + i, y_1, x_2 + i, y_2, color);
+        // Anti-gat lijn bij een diagonale stap van de buitenste loop
+        draw_single_line(start_x, start_y, dx, dy, sx, sy, color);
+        start_x += psx;
+        perr -= 2 * pdy;
       }
-    }
-    
-  }
-
-  return error_code;
-}
-
-
-
-// Adaptation of Bresenham's line drawing algorithm, (soon te be) optimised for c-code execution
-// This function specifically draws the horizontal lines
-int API_internalcall_drawLineH(int x_1, int y_1, int x_2, int y_2, int color)
-{
-  int error_code = 0;
-  // Rotate the coordinates if the x_1 coordinate is larger, this means we have to draw in reverse
-  if(x_1 > x_2)
-  {
-    int temp = x_1;
-    x_1 = x_2;
-    x_2 = temp;
-
-    temp = y_1;
-    y_1 = y_2;
-    y_2 = temp;
-  }
-
-  // Calculate x and y delta's
-  int dx = x_2 - x_1;
-  int dy = y_2 - y_1;
-
-  // dy smaller than 0 means the line has to go up, which means we have to add -1 to y later in the code
-  int dir = (dy < 0) ? -1 : 1;
-  dy *= dir;
-
-  if(dx != 0)
-  {
-    // We have to start drawing the line at the beginning of y, so remember this value
-    int y = y_1;
-    // Calculate the first pixel change needed to draw the line
-    int p = 2*dy - dx;
-
-    for(int i = 0; i < dx + 1; i++)
-    {
-      // Draw the current line coordinate to the framebuffer
-      API_internalcall_setpixel(x_1 + i, y, color);
-
-      // If there is a change needed, P would be 0 or higher
-      if(p >= 0)
-      {
-        // Add dir to y, dir is either -1 or 1, depending on how the line is oriented
-        y += dir;
-        // Calculate the next value of p
-        p = p - 2*dx;
-      }
-      // Calculate the rest of the next value of p
-      p = p + 2*dy;
+      perr += 2 * pdx;
     }
   }
-
-  return error_code;
-}
-
-
-
-// This function specifically draws the vertical lines
-int API_internalcall_drawLineV(int x_1, int y_1, int x_2, int y_2, int color)
-{
-  int error_code = 0;
-  // Rotate the coordinates if the y_1 coordinate is larger, this means we have to draw in reverse
-  if(y_1 > y_2)
+  else
   {
-    int temp = x_1;
-    x_1 = x_2;
-    x_2 = temp;
+    // Loodrechte lijn wordt gedomineerd door de x-as (pdx > pdy)
+    int perr = 2 * pdy - pdx;
 
-    temp = y_1;
-    y_1 = y_2;
-    y_2 = temp;
-  }
-
-  // Calculate x and y delta's
-  int dx = x_2 - x_1;
-  int dy = y_2 - y_1;
-
-  // dy smaller than 0 means the line has to go up, which means we have to add -1 to y later in the code
-  int dir = (dx < 0) ? -1 : 1;
-  dx *= dir;
-
-  if(dy != 0)
-  {
-    // We have to start drawing the line at the beginning of y, so remember this value
-    int x = x_1;
-    // Calculate the first pixel change needed to draw the line
-    int p = 2*dx - dy;
-
-    for(int i = 0; i < dy + 1; i++)
+    // 1. Stap eerst half terug om te centreren
+    for (int i = 0; i < half; i++)
     {
-      // Draw the current line coordinate to the framebuffer
-      API_internalcall_setpixel(x, y_1 + i, color);
-
-      // If there is a change needed, P would be 0 or higher
-      if(p >= 0)
+      start_x -= psx;
+      if (perr >= 0)
       {
-        // Add dir to y, dir is either -1 or 1, depending on how the line is oriented
-        x += dir;
-        // Calculate the next value of p
-        p = p - 2*dy;
+        start_y -= psy;
+        perr -= 2 * pdx;
       }
-      // Calculate the rest of the next value of p
-      p = p + 2*dx;
+      perr += 2 * pdy;
+    }
+
+    // 2. Teken alle parallelle lijnen over de loodrechte breedte
+    perr = 2 * pdy - pdx;
+    for (int i = 0; i < steps; i++)
+    {
+      draw_single_line(start_x, start_y, dx, dy, sx, sy, color);
+
+      if (i == steps - 1) break;
+
+      start_x += psx;
+      if (perr >= 0)
+      {
+        // Anti-gat lijn bij een diagonale stap van de buitenste loop
+        draw_single_line(start_x, start_y, dx, dy, sx, sy, color);
+        start_y += psy;
+        perr -= 2 * pdx;
+      }
+      perr += 2 * pdy;
     }
   }
 
