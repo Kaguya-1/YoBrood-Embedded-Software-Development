@@ -28,6 +28,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   Core/Src
   Core/Inc
   Core/Src/EE_API_LIB
+  Core/Src/front_layer
   Drivers/SYSTEM
   Drivers/STM32F4xx_HAL_Driver/Inc
   Drivers/CMSIS/Core/Include
