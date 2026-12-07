@@ -22,6 +22,33 @@
 #define CIRCLE_PARAM_COUNT 5
 #define FIGURE_PARAM_COUNT 12
 
+#define LINE_COLOR_PARAM_INDEX 5
+
+//typedefs
+typedef struct
+{
+    const char* command_name;
+    int expected_param_count;
+    int error_code;
+    int (*callAPI_function)(const char [][MAX_STR_PARAM_LENGTH]);
+} ValidationLUT_t;
+
+typedef enum
+{
+    COLOR_RED,
+    COLOR_GREEN,
+    COLOR_BLUE,
+    COLOR_WHITE,
+    COLOR_BLACK,
+    COLOR_COUNT
+} Color_t;
+
+typedef struct
+{
+    const char* color_name;
+    Color_t color_enum;
+} ColorLookup_t;
+
 //function prototypes for logic layer
 int LOGIC_data_validation(const char [][MAX_STR_PARAM_LENGTH], int parameter_count);
 int LOGIC_APIcommand_line(const char [][MAX_STR_PARAM_LENGTH]);
@@ -33,12 +60,4 @@ int LOGIC_APIcommand_wait(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
-
-//typedefs
-typedef struct
-{
-    const char* command_name;
-    int expected_param_count;
-    int error_code;
-    int (*callAPI_function)(const char [][MAX_STR_PARAM_LENGTH]);
-} ValidationLUT_t;
+Color_t LOGIC_color_lookup(const char* color_name);

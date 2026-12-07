@@ -11,6 +11,7 @@
  #include "main.h"
  #include "logic_layer.h"
  #include <string.h>
+ #include <stdlib.h>
 
 //lookup table containing the command name, expected parameter count, error code for incorrect parameter count, and the function pointer to the API function for each command
 static const ValidationLUT_t validationLUT[] = 
@@ -47,4 +48,47 @@ int LOGIC_data_validation(const char data[][MAX_STR_PARAM_LENGTH], int parameter
         }
     }
     return 200; // Unknown command
+}
+
+// Call the API function for drawing a line
+int LOGIC_APIcommand_line(const char data[][MAX_STR_PARAM_LENGTH])
+{
+    int transformed_data[LINE_PARAM_COUNT - 1] = {0}; //array to hold the transformed data
+
+    transformed_data[LINE_COLOR_PARAM_INDEX] = LOGIC_color_lookup(data[LINE_COLOR_PARAM_INDEX + 1]); //call the color lookup function to get the color enum for the color parameter
+    if (transformed_data[LINE_COLOR_PARAM_INDEX] == 211) //check if the color lookup returned an error code
+        return 211; //return error code for unknown color
+
+    for (int i = 0; i < LINE_PARAM_COUNT - 1; i++)
+    {
+        if (i == LINE_COLOR_PARAM_INDEX)
+           continue; //skip the color parameter, as it is a string and will be handled separately
+        else
+            transformed_data[i] = atoi(data[i + 1]); //convert the string parameter to an integer and store it in the transformed_data array
+
+    }
+    
+    //API_draw_line(transformed_data[0], transformed_data[1], transformed_data[2], transformed_data[3], transformed_data[4], transformed_data[5]); //call the API function to draw the line with the transformed data
+
+    return 0;
+}
+
+Color_t LOGIC_color_lookup(const char* color_input)
+{
+    static const ColorLookup_t colorLookup[] = 
+    {
+        {"rood", COLOR_RED},
+        {"groen", COLOR_GREEN},
+        {"blauw", COLOR_BLUE},
+        {"wit", COLOR_WHITE},
+        {"zwart", COLOR_BLACK}
+    };
+
+
+    for(int i = 0; i < COLOR_COUNT - 1; i++)
+    {
+        if(strcmp(color_input, colorLookup[i].color_name) == 0)
+            return colorLookup[i].color_enum;
+    }
+    return 211; // give an error code for unknown color
 }
