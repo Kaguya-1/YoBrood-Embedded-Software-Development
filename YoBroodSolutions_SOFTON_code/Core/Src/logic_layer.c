@@ -73,6 +73,54 @@ int LOGIC_APIcommand_line(const char data[][MAX_STR_PARAM_LENGTH])
     return 0;
 }
 
+int LOGIC_APIcommand_rect(const char data[][MAX_STR_PARAM_LENGTH])
+{
+    int transformed_data[RECT_PARAM_COUNT - 1] = {0}; //array to hold the transformed data
+
+    transformed_data[RECT_COLOR_PARAM_INDEX] = LOGIC_color_lookup(data[RECT_COLOR_PARAM_INDEX + 1]); //call the color lookup function to get the color enum for the color parameter
+    if (transformed_data[RECT_COLOR_PARAM_INDEX] == 211) //check if the color lookup returned an error code
+        return 211; //return error code for unknown color
+
+    for (int i = 0; i < RECT_PARAM_COUNT - 1; i++)
+    {
+        if (i == RECT_COLOR_PARAM_INDEX)
+           continue; //skip the color parameter, as it is a string and will be handled separately
+        else
+            transformed_data[i] = atoi(data[i + 1]); //convert the string parameter to an integer and store it in the transformed_data array | !still have to find a way to validate
+    }
+
+    //API_draw_rect(transformed_data[0], transformed_data[1], transformed_data[2], transformed_data[3], transformed_data[4]); //call the API function to draw the rectangle with the transformed data
+
+    return 0;
+}
+
+int LOGIC_APIcommand_text(const char data[][MAX_STR_PARAM_LENGTH])
+{
+    int transformed_data[TEXT_PARAM_COUNT - 2] = {0}; //array to hold the transformed data, -2 because the text string is not transformed to an integer and is handled separately
+
+    transformed_data[TEXT_COLOR_PARAM_INDEX] = LOGIC_color_lookup(data[TEXT_COLOR_PARAM_INDEX + 1]); //call the color lookup function to get the color enum for the color parameter
+    if (transformed_data[TEXT_COLOR_PARAM_INDEX] == 211) //check if the color lookup returned an error code
+        return 211; //return error code for unknown color
+
+    transformed_data[TEXT_FONT_PARAM_INDEX] = LOGIC_font_lookup(data[TEXT_FONT_PARAM_INDEX + 1]); //call the font lookup function to get the font enum for the font parameter
+    if (transformed_data[TEXT_FONT_PARAM_INDEX] == 212) //check if the font lookup returned an error code
+        return 212; //return error code for unknown font
+
+    const char* text_string = data[TEXT_STRING_PARAM_INDEX + 1]; //get the text string parameter
+
+    for (int i = 0; i < TEXT_PARAM_COUNT - 1; i++)
+    {
+        if (i == TEXT_COLOR_PARAM_INDEX || i == TEXT_FONT_PARAM_INDEX)
+           continue; //skip the color and font parameters, as they are strings and will be handled separately
+        else
+            transformed_data[i] = atoi(data[i + 1]); //convert the string parameter to an integer and store it in the transformed_data array | !still have to find a way to validate
+    }
+
+    //API_draw_text(transformed_data[0], transformed_data[1], text_string, transformed_data[2], transformed_data[3]); //call the API function to draw the text with the transformed data
+
+    return 0;
+}
+
 Color_t LOGIC_color_lookup(const char* color_input)
 {
     static const ColorLookup_t colorLookup[] = 
@@ -91,4 +139,21 @@ Color_t LOGIC_color_lookup(const char* color_input)
             return colorLookup[i].color_enum;
     }
     return 211; // give an error code for unknown color
+}
+
+Font_t LOGIC_font_lookup(const char* font_input)
+{
+    static const FontLookup_t fontLookup[] = 
+    {
+        {"normaal", FONT_NORMAL},
+        {"vet", FONT_THICK},
+        {"cursief", FONT_CURSIVE}
+    };
+
+    for(int i = 0; i < FONT_COUNT - 1; i++)
+    {
+        if(strcmp(font_input, fontLookup[i].font_name) == 0)
+            return fontLookup[i].font_enum;
+    }
+    return 212; // give an error code for unknown font
 }

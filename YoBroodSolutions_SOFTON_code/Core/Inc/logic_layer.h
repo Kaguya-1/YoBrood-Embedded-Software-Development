@@ -23,6 +23,12 @@
 #define FIGURE_PARAM_COUNT 12
 
 #define LINE_COLOR_PARAM_INDEX 5
+#define RECT_COLOR_PARAM_INDEX 5
+#define TEXT_COLOR_PARAM_INDEX 3
+
+#define TEXT_FONT_PARAM_INDEX 5
+
+#define TEXT_STRING_PARAM_INDEX 4
 
 //typedefs
 typedef struct
@@ -43,11 +49,25 @@ typedef enum
     COLOR_COUNT
 } Color_t;
 
+typedef enum
+{
+    FONT_NORMAL,
+    FONT_THICK,
+    FONT_CURSIVE,
+    FONT_COUNT
+} Font_t;
+
 typedef struct
 {
     const char* color_name;
     Color_t color_enum;
 } ColorLookup_t;
+
+typedef struct
+{
+    const char* font_name;
+    Font_t font_enum;
+} FontLookup_t;
 
 //function prototypes for logic layer
 int LOGIC_data_validation(const char [][MAX_STR_PARAM_LENGTH], int parameter_count);
@@ -61,3 +81,4 @@ int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
 Color_t LOGIC_color_lookup(const char* color_name);
+Font_t LOGIC_font_lookup(const char* font_input);
