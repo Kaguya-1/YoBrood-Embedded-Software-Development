@@ -1,9 +1,10 @@
 // uart init
 #include "front_layer.h"
+#include "SYSTEM_drivers.h"
 
 UART_HandleTypeDef huart2;
 
-static void MX_USART2_UART_Init(void)
+void MX_USART2_UART_Init(void)
 {
   huart2.Instance = USART2;
   huart2.Init.BaudRate = 115200;
@@ -15,6 +16,6 @@ static void MX_USART2_UART_Init(void)
   huart2.Init.OverSampling = UART_OVERSAMPLING_16;
     if (HAL_UART_Init(&huart2) != HAL_OK)
   {
-    Error_Handler();
+    SYSTEM_error_handler();
   }
 }

@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 #include "SYSTEM_drivers.h"
+#include "front_layer.h"
 #include "EE_API.h"
 #include "stm32f4xx_hal.h"
 #include "main.h"
@@ -75,7 +76,7 @@ int main(void)
 
 
     SYSTEM_GPIO_Init();
-    SYSTEM_USART2_Init();
+    MX_USART2_UART_Init();
     API_Init();
 
     HAL_Delay(1000);
