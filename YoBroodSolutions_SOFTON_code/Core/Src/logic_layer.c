@@ -110,7 +110,7 @@ int LOGIC_APIcommand_text(const char data[][MAX_STR_PARAM_LENGTH])
 
     for (int i = 0; i < TEXT_PARAM_COUNT - 1; i++)
     {
-        if (i == TEXT_COLOR_PARAM_INDEX || i == TEXT_FONT_PARAM_INDEX)
+        if (i == TEXT_COLOR_PARAM_INDEX || i == TEXT_FONT_PARAM_INDEX || i == TEXT_STRING_PARAM_INDEX)
            continue; //skip the color and font parameters, as they are strings and will be handled separately
         else
             transformed_data[i] = atoi(data[i + 1]); //convert the string parameter to an integer and store it in the transformed_data array | !still have to find a way to validate
@@ -118,6 +118,35 @@ int LOGIC_APIcommand_text(const char data[][MAX_STR_PARAM_LENGTH])
 
     //API_draw_text(transformed_data[0], transformed_data[1], text_string, transformed_data[2], transformed_data[3]); //call the API function to draw the text with the transformed data
 
+    return 0;
+}
+
+int LOGIC_APIcommand_bitmap(const char data[][MAX_STR_PARAM_LENGTH])
+{
+    int transformed_data[BITMAP_PARAM_COUNT - 1] = {0}; //array to hold the transformed data
+
+    for (int i = 0; i < BITMAP_PARAM_COUNT - 1; i++)
+        transformed_data[i] = atoi(data[i + 1]); //convert the string parameter to an integer and store it in the transformed_data array | !still have to find a way to validate
+
+    //API_draw_bitmap(transformed_data[0], transformed_data[1], transformed_data[2]); //call the API function to draw the bitmap with the transformed data
+    return 0;
+}
+
+int LOGIC_APIcommand_clearscreen(const char data[][MAX_STR_PARAM_LENGTH])
+{
+    int transformed_data = 0;
+    transformed_data = LOGIC_color_lookup(data[CLEARSCREEN_PARAM_COUNT - 1]); //call the color lookup function to get the color enum for the color parameter
+    if (transformed_data == 211) //check if the color lookup returned an error code
+        return 211; //return error code for unknown color
+    //API_clear_screen(transformed_data); //call the API function to clear the screen
+    return 0;
+}
+
+int LOGIC_APIcommand_wait(const char data[][MAX_STR_PARAM_LENGTH])
+{
+    int transformed_data = 0;
+    transformed_data = atoi(data[WAIT_PARAM_COUNT - 1]); //convert the string parameter to an integer and store it in the transformed_data variable | !still have to find a way to validate
+    //API_wait(transformed_data); //call the API function to wait
     return 0;
 }
 
