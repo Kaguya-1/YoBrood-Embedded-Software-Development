@@ -114,10 +114,11 @@ int LOGIC_APIcommand_rect(const char data[][MAX_STR_PARAM_LENGTH])
     if (color == 211) //check if the color lookup returned an error code
         return 211; //return error code for unknown color
 
+    int filled = 0;
     if (strcmp(data[FILLED_PARAM], "1") == 0)
-        int filled = 1;
+        filled = 1;
     else if (strcmp(data[FILLED_PARAM], "0") == 0)
-        int filled = 0;
+        filled = 0;
     else
         return 214; //return error code for invalid filled parameter
 
