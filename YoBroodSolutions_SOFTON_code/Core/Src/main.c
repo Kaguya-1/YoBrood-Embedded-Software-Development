@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 #include "SYSTEM_drivers.h"
+#include "front_layer.h"
 #include "EE_API.h"
 #include "front_layer.h"
 #include "stm32f4xx_hal.h"
