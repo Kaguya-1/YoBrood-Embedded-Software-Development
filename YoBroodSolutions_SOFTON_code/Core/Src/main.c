@@ -11,6 +11,7 @@
 #include <stdint.h>
 #include "SYSTEM_drivers.h"
 #include "EE_API.h"
+#include "front_layer.h"
 #include "stm32f4xx_hal.h"
 #include "main.h"
 
@@ -75,7 +76,7 @@ int main(void)
 
 
     SYSTEM_GPIO_Init();
-    SYSTEM_USART2_Init();
+    MX_USART2_UART_Init();
     API_Init();
 
     HAL_Delay(1000);
@@ -133,6 +134,13 @@ int main(void)
 
         //main_test();
         update_animation();
+
+        if (uart2_received == 1)
+        {
+            uart2_received = 0;
+            FRONT_command_parse(uart2_char_buffer);
+
+        }
 
     }
 
