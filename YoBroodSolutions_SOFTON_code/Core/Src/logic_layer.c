@@ -77,7 +77,9 @@ int LOGIC_APIcommand_line(const char data[][MAX_STR_PARAM_LENGTH])
 
     int thickness = atoi(data[THICKNESS_PARAM]);
 
-    //API_draw_line(x1, y1, x2, y2, color, thickness); //call the API function to draw the line with the transformed data
+    int reserved = 0; //reserved for future use, currently not used
+
+    API_draw_line(x1, y1, x2, y2, color, thickness, reserved); //call the API function to draw the line with the transformed data
 
     return 0;
 }

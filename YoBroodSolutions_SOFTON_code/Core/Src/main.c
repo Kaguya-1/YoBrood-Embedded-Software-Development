@@ -100,14 +100,13 @@ int main(void)
     // Undefined reference, is not written yet
     //API_clearscreen(2);
 
-
+    #ifdef TEST_CALLS
+        int status = LOGIC_run_test();
+    #endif
 
     while(1)
     {
         
-        #ifdef TEST_CALLS
-            int status = LOGIC_run_test();
-        #endif
         // HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_SET);
         // HAL_Delay(100);
         // HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_RESET);

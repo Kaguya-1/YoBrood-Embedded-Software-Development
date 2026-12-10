@@ -106,4 +106,7 @@ int LOGIC_APIcommand_wait(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_color_lookup(const char* color_name);
 int LOGIC_font_lookup(const char* font_input);
 int LOGIC_font_style_lookup(const char* font_style_input);
-int LOGIC_run_test(void);
+
+#ifdef TEST_CALLS
+    int LOGIC_run_test(void);
+#endif
