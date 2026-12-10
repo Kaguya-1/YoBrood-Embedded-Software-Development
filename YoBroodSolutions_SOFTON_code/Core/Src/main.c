@@ -14,6 +14,7 @@
 #include "front_layer.h"
 #include "stm32f4xx_hal.h"
 #include "main.h"
+#include "logic_layer.h"
 
 
 int moving_counter_1 = 0;
@@ -88,6 +89,21 @@ int main(void)
     // Undefined reference, is not written yet
     //API_clearscreen(2);
 
+    #ifdef TEST_CALLS
+        int LOGIC_run_test(void)
+        {
+            const char test_data[LINE_PARAM_COUNT][MAX_STR_PARAM_LENGTH] = 
+            {
+                "lijn", "1", "1", "100", "100", "rood", "2"
+            };
+            return LOGIC_data_validation(test_data, LINE_PARAM_COUNT);
+        }
+    #endif
+
+    #ifdef TEST_CALLS
+        int status = LOGIC_run_test();
+    #endif
+
     while(1)
     {
         // HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_SET);
@@ -138,7 +154,7 @@ int main(void)
         if (uart2_received == 1)
         {
             uart2_received = 0;
-            FRONT_command_parse(uart2_char_buffer);
+            //FRONT_command_parse(uart2_char_buffer);
 
         }
 

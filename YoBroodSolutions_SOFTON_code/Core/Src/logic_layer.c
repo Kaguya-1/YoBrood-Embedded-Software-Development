@@ -13,18 +13,7 @@
  #include <string.h>
  #include <stdlib.h>
 
-#ifdef TEST_CALLS
-    char test_data[LINE_PARAM_COUNT][MAX_STR_PARAM_LENGTH] = 
-    {
-        "lijn",
-        "1",
-        "1",
-        "100",
-        "100",
-        "rood",
-        "2"
-    };
-#endif
+
 
 //lookup table containing the command name, expected parameter count, error code for incorrect parameter count, and the function pointer to the API function for each command
 static const ValidationLUT_t validationLUT[] = 
@@ -35,9 +24,9 @@ static const ValidationLUT_t validationLUT[] =
     {"bitmap", BITMAP_PARAM_COUNT, 204, LOGIC_APIcommand_bitmap},
     {"clearscreen", CLEARSCREEN_PARAM_COUNT, 205, LOGIC_APIcommand_clearscreen},
     {"wacht", WAIT_PARAM_COUNT, 206, LOGIC_APIcommand_wait},
-    {"herhaal", REPEAT_PARAM_COUNT, 207, LOGIC_APIcommand_repeat},
-    {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
-    {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
+    // {"herhaal", REPEAT_PARAM_COUNT, 207, LOGIC_APIcommand_repeat},
+    // {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
+    // {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
 };
 
 static const int validationLUT_size = sizeof(validationLUT) / sizeof(validationLUT[0]);    //define size of the LUT for readability later
