@@ -8,8 +8,14 @@
  * @attention Is currently being worked on, not ready for use                                              
  *==================================================================================== */
 
- //define for debugging
+ //defines for debugging
 #define DEBUG_LOGIC_LAYER 0
+
+#ifdef DEBUG_LOGIC_LAYER
+    #define TEST_CALLS 0
+
+
+#endif
 
 //define for the expected parameter count for each command
 #define LINE_PARAM_COUNT 7
@@ -52,11 +58,20 @@ typedef enum
 
 typedef enum
 {
-    FONT_NORMAL,
-    FONT_THICK,
-    FONT_CURSIVE,
+    FONT_ARIAL,
+    FONT_TIMES_NEW_ROMAN,
+    FONT_COURIER_NEW,
     FONT_COUNT
 } Font_t;
+
+typedef enum
+{
+    FONT_STYLE_NORMAL,
+    FONT_STYLE_THICK,
+    FONT_STYLE_ITALIC,
+    FONT_STYLE_COUNT
+} FontStyle_t;
+
 
 typedef struct
 {
@@ -70,6 +85,12 @@ typedef struct
     Font_t font_enum;
 } FontLookup_t;
 
+typedef struct
+{
+    const char* font_style_name;
+    FontStyle_t font_style_enum;
+} FontStyleLookup_t;
+
 //function prototypes for logic layer
 int LOGIC_data_validation(const char [][MAX_STR_PARAM_LENGTH], int parameter_count);
 int LOGIC_APIcommand_line(const char [][MAX_STR_PARAM_LENGTH]);
@@ -81,5 +102,6 @@ int LOGIC_APIcommand_wait(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
-Color_t LOGIC_color_lookup(const char* color_name);
-Font_t LOGIC_font_lookup(const char* font_input);
+int LOGIC_color_lookup(const char* color_name);
+int LOGIC_font_lookup(const char* font_input);
+int LOGIC_font_style_lookup(const char* font_style_input);
