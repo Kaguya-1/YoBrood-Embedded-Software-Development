@@ -82,6 +82,11 @@ void VGA_framebufferLine_arm(int line)
 }
 
 
+
+/**
+ * @brief Handles initialization of the next DMA transfer and toggles the HSYNC pin
+ * @param hdma pointer to the dma that executed this function
+ */
 void VGA_framebufferLine_complete(DMA_HandleTypeDef *hdma)
 {
   // Check if the callback really was from a tim1_up request for the dma

@@ -93,14 +93,26 @@ int API_draw_rectangle(int x, int y, int width, int height, int color, int fille
 {
   int error_code = 0;
 
-  // TODO: infill needs to somehow be processed, so the current line drawing method does not satisfy this requirement
-
   // We draw the lines of the rectangle with API_draw_line
   // First we start with the upper left coordinate, and then draw the rest of the lines clockwise
   error_code = API_draw_line(x, y, x + width, y, color, 1, 0);
   error_code = API_draw_line(x + width, y, x + width, y + height, color, 1, 0);
   error_code = API_draw_line(x + width, y + height, x, y + height, color, 1, 0);
   error_code = API_draw_line(x, y + height, x, y, color, 1, 0);
+
+  // If a filled rectangle is being requested, we iterate over every pixel that needs to be coloured
+  // Starting with the y and x coordinates, and counting until (coordinate + requested height and/or width)
+  if(filled == 1)
+  {
+    for(int yp = y; yp < y + height; yp++)
+    {
+      for(int xp = x; xp < x + width; xp++)
+      {
+        API_internalcall_setpixel(xp, yp, color);
+      }
+    }
+    
+  }
 
   return error_code;
 }
