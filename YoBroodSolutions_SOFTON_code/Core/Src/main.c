@@ -65,7 +65,7 @@ int main(void)
 
     API_draw_line(150, 50, 300, 178, VGA_COLOR_BLUE, 5, 0);
     API_draw_line(315, 215, 20, 150, VGA_COLOR_RED, 5, 0);
-    API_draw_line(315, 215, 315, 150, VGA_COLOR_MAGENTA, 10, 0);
+    API_draw_line(310, 200, 310, 150, VGA_COLOR_MAGENTA, 10, 0);
     API_draw_line(315, 230, 20, 230, VGA_COLOR_CYAN, 5, 0);
 
 
@@ -134,14 +134,19 @@ int main(void)
         // HAL_Delay(20);
 
         //main_test();
-        update_animation();
-
-        if (uart2_received == 1)
+        // Only update when the video frame is not active
+        if(VGA_VideoFrameActive == 0)
         {
-            uart2_received = 0;
-            FRONT_command_parse(uart2_char_buffer);
-
+            update_animation();
         }
+        
+
+        // if (uart2_received == 1)
+        // {
+        //     uart2_received = 0;
+        //     FRONT_command_parse(uart2_char_buffer);
+
+        // }
 
     }
 
@@ -162,8 +167,8 @@ void update_animation(void)
             angle -= TWO_PI;
         }
 
-        int x1 = (int)roundf(centerX);
-        int y1 = (int)roundf(centerY);
+        int x1 = (int)roundf(150 + centerX * cosf(angle));
+        int y1 = (int)roundf(150 + centerY * sinf(angle));
         int x2 = (int)roundf(centerX + radius * cosf(angle));
         int y2 = (int)roundf(centerY + radius * sinf(angle));
 

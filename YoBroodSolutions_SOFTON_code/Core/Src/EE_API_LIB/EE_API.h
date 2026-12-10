@@ -128,6 +128,9 @@ void MX_GPIO_Init(void);
 void MX_DMA_Init(void);
 void API_internalcall_setpixel(uint16_t xp, uint16_t yp, uint8_t color);
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+void VGA_framebufferLine_complete(DMA_HandleTypeDef *hdma);
+void VGA_framebufferLine_arm(int line);
+uint32_t VGA_framebufferLine_select(int line);
 
 
 
@@ -194,7 +197,7 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 
 #define VGA_TIM2_HSYNC_IMP      320 // Prev 320
 #define VGA_TIM2_HTRIGGER_START 480 // Prev 480
-#define VGA_TIM2_DMA_DELAY      85 // Prev 181
+#define VGA_TIM2_DMA_DELAY      80 // Prev 181
 // #define  VGA_TIM2_DMA_DELAY         30  // ease the delay when DMA START (Optimization = -O1)
 
 
@@ -214,3 +217,6 @@ extern VGA_t VGA;
 
 
 extern uint8_t VGA_RAM1[(VGA_DISPLAY_X+1)*VGA_DISPLAY_Y];
+
+extern int VGA_LineCounter;
+extern bool VGA_VideoFrameActive;

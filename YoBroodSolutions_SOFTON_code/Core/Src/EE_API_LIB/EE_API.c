@@ -40,19 +40,15 @@ void API_Init(void)
   MX_TIM1_Init();
   MX_TIM2_Init();
 
-  // Enable the DMA update request for timer 1
-  __HAL_TIM_ENABLE_DMA(&htim1, TIM_DMA_UPDATE);
+  hdma_tim1_up.XferCpltCallback = VGA_framebufferLine_complete;
+
+  VGA_LineCounter = 0;
+  VGA_framebufferLine_arm(VGA_LineCounter);
+
   // Start channel 4 of timer 2, non-interrupt mode, this channel is connected to HSYNC
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_4);
   // Start channel 3 of timer 2, interrupt mode, this interrupt is used in code to start timer 1 and drive VSYNC
-  HAL_TIM_PWM_Start_IT(&htim2, TIM_CHANNEL_3);
-
-  // Decrease USART2 and SysTick_IRQn priority so that TIM2 gets full interrupt priority
-  HAL_NVIC_SetPriority(SysTick_IRQn, 15, 0);
-  HAL_NVIC_SetPriority(USART2_IRQn, 2, 0);
-
-  // Set target address for the DMA
-  DMA2_Stream5->PAR = VGA_GPIOE_ODR_ADDRESS;
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
 }
 
 int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname, int fontsize, int fontstyle, int reserved)

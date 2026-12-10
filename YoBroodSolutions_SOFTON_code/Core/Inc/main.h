@@ -19,6 +19,7 @@ extern "C" {
 #include "stm32f4xx_hal.h"
 #include <stdlib.h>
 #include <math.h>
+#include <stdbool.h>
 
 /* Defines of all the pins */
 #define PC14_OSC32_IN_Pin GPIO_PIN_14
