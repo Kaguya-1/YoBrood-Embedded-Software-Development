@@ -141,6 +141,11 @@ int main(void)
             FRONT_command_parse(uart2_char_buffer);
 
         }
+        if (data_ready == 1)
+        {
+            data_ready = 0;
+            FRONT_data_callLOGIC(woord_aantal);
+        }
 
     }
 
