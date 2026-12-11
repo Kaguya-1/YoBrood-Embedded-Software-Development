@@ -9,6 +9,7 @@
  *==================================================================================== */
 
  #include "main.h"
+ #include "front_layer.h"
 
  //defines for debugging
 #define DEBUG_LOGIC_LAYER 0
@@ -37,6 +38,9 @@
 #define TEXT_FONT_PARAM_INDEX 5
 
 #define TEXT_STRING_PARAM_INDEX 4
+
+//define/enum for struct between front and logic layer
+#define MAX_STR_PARAM_LENGTH 256
 
 //typedefs
 typedef struct
@@ -93,13 +97,13 @@ typedef struct
 } FontStyleLookup_t;
 
 //function prototypes for logic layer
-int LOGIC_data_validation(const char [][MAX_STR_PARAM_LENGTH], int parameter_count);
-int LOGIC_APIcommand_line(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_rect(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_text(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_bitmap(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_clearscreen(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_wait(const char [][MAX_STR_PARAM_LENGTH]);
+int LOGIC_data_validation(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count);
+int LOGIC_APIcommand_line(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_rect(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_text(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_bitmap(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_clearscreen(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_wait(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 // int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
 // int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
 // int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);

@@ -159,6 +159,7 @@ int main(void)
             //FRONT_command_parse(uart2_char_buffer);
 
         }
+<<<<<<< HEAD
         
 
         // if (uart2_received == 1)
@@ -167,6 +168,13 @@ int main(void)
         //     FRONT_command_parse(uart2_char_buffer);
 
         // }
+=======
+        if (data_ready == 1)
+        {
+            data_ready = 0;
+            FRONT_data_callLOGIC(woord_aantal);
+        }
+>>>>>>> 624807f0382aab41d710b1bc0e2b1d8698204518
 
     }
 
