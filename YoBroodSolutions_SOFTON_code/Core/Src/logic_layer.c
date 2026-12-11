@@ -34,7 +34,7 @@ static const ValidationLUT_t validationLUT[] =
 static const int validationLUT_size = sizeof(validationLUT) / sizeof(validationLUT[0]);    //define size of the LUT for readability later
 
 // Validate the data received from the front layer
-int LOGIC_data_validation(const char data[][MAX_STR_PARAM_LENGTH], int parameter_count)
+int LOGIC_data_validation(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count)
 {
     if(parameter_count < 1)
         return 210; // No command provided
@@ -55,7 +55,7 @@ int LOGIC_data_validation(const char data[][MAX_STR_PARAM_LENGTH], int parameter
 }
 
 // Call the API function for drawing a line
-int LOGIC_APIcommand_line(const char data[][MAX_STR_PARAM_LENGTH])
+int LOGIC_APIcommand_line(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
    enum 
     {
@@ -86,7 +86,7 @@ int LOGIC_APIcommand_line(const char data[][MAX_STR_PARAM_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_rect(const char data[][MAX_STR_PARAM_LENGTH])
+int LOGIC_APIcommand_rect(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -121,7 +121,7 @@ int LOGIC_APIcommand_rect(const char data[][MAX_STR_PARAM_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_text(const char data[][MAX_STR_PARAM_LENGTH])
+int LOGIC_APIcommand_text(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -158,7 +158,7 @@ int LOGIC_APIcommand_text(const char data[][MAX_STR_PARAM_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_bitmap(const char data[][MAX_STR_PARAM_LENGTH])
+int LOGIC_APIcommand_bitmap(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -177,7 +177,7 @@ int LOGIC_APIcommand_bitmap(const char data[][MAX_STR_PARAM_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_clearscreen(const char data[][MAX_STR_PARAM_LENGTH])
+int LOGIC_APIcommand_clearscreen(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -194,7 +194,7 @@ int LOGIC_APIcommand_clearscreen(const char data[][MAX_STR_PARAM_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_wait(const char data[][MAX_STR_PARAM_LENGTH])
+int LOGIC_APIcommand_wait(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
