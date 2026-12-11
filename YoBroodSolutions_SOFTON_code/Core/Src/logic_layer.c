@@ -10,8 +10,10 @@
 
  #include "main.h"
  #include "logic_layer.h"
+ #include "EE_API.h"
  #include <string.h>
  #include <stdlib.h>
+ 
 
 
 
