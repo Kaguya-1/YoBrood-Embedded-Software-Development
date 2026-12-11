@@ -16,6 +16,7 @@
 #include "stm32f4xx_hal.h"
 #include "main.h"
 #include "logic_layer.h"
+#include "stm32f4xx_hal_uart.h"
 
 
 int moving_counter_1 = 0;
@@ -44,7 +45,7 @@ int prevx1, prevy1, prevx2, prevy2;
 #ifdef TEST_CALLS
     int LOGIC_run_test(void)
     {
-        const char test_data[LINE_PARAM_COUNT][MAX_STR_PARAM_LENGTH] = 
+        const char test_data[LINE_PARAM_COUNT][MAX_COMMAND_ARRAY_WORD_LENGTH] = 
         {
             "lijn", "1", "1", "100", "100", "rood", "2"
         };
@@ -90,6 +91,7 @@ int main(void)
 
     SYSTEM_GPIO_Init();
     MX_USART2_UART_Init();
+    HAL_UART_Receive_IT(&huart2, &uart2_char, 1);
     API_Init();
 
     HAL_Delay(1000);
@@ -151,30 +153,25 @@ int main(void)
         // HAL_Delay(20);
 
         //main_test();
-        update_animation();
-
-        if (uart2_received == 1)
-        {
-            uart2_received = 0;
-            //FRONT_command_parse(uart2_char_buffer);
-
-        }
-<<<<<<< HEAD
-        
-
-        // if (uart2_received == 1)
+        // if(VGA_VideoFrameActive == 0)
         // {
-        //     uart2_received = 0;
-        //     FRONT_command_parse(uart2_char_buffer);
-
+        //     update_animation();
         // }
-=======
-        if (data_ready == 1)
+        
+        if(VGA_VideoFrameActive == 0)
         {
-            data_ready = 0;
-            FRONT_data_callLOGIC(woord_aantal);
+            if (uart2_received == 1)
+            {
+                uart2_received = 0;
+                FRONT_command_parse(uart2_char_buffer);
+            }
+            if (data_ready == 1)
+            {
+                data_ready = 0;
+                FRONT_data_callLOGIC(woord_aantal);
+            }
         }
->>>>>>> 624807f0382aab41d710b1bc0e2b1d8698204518
+
 
     }
 
