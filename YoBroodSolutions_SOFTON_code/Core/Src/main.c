@@ -15,6 +15,7 @@
 #include "front_layer.h"
 #include "stm32f4xx_hal.h"
 #include "main.h"
+#include "logic_layer.h"
 
 
 int moving_counter_1 = 0;
@@ -39,6 +40,17 @@ int prevx1, prevy1, prevx2, prevy2;
 
 #define PI 3.14159265f
 #define TWO_PI (2.0f * PI)
+
+#ifdef TEST_CALLS
+    int LOGIC_run_test(void)
+    {
+        const char test_data[LINE_PARAM_COUNT][MAX_STR_PARAM_LENGTH] = 
+        {
+            "lijn", "1", "1", "100", "100", "rood", "2"
+        };
+        return LOGIC_data_validation(test_data, LINE_PARAM_COUNT);
+    }
+#endif
 
 void main_test(void);
 void update_animation(void);
@@ -82,13 +94,70 @@ int main(void)
 
     HAL_Delay(1000);
 
+
+    /* Init API functionality */
+    //API_screen_init();
+
+    // Undefined reference, is not written yet
+    //API_clearscreen(2);
+
+    #ifdef TEST_CALLS
+        int status = LOGIC_run_test();
+    #endif
+
     while(1)
     {
-        // Only update when the video frame is not active
-        if(VGA_VideoFrameActive == 0)
+        
+        // HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_SET);
+        // HAL_Delay(100);
+        // HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, GPIO_PIN_RESET);
+        // HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_SET);
+        // HAL_Delay(100);
+        // HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_RESET);
+        // HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_SET);
+        // HAL_Delay(100);
+        // HAL_GPIO_WritePin(LD6_GPIO_Port, LD6_Pin, GPIO_PIN_RESET);
+        // HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_SET);
+        // HAL_Delay(100);
+        // HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_RESET);
+
+        // for(int i = 0; i <= 319; i++)
+        // {
+        //     API_internalcall_setpixel(i, moving_line_vertical - 1, VGA_COLOR_WHITE);
+        //     API_internalcall_setpixel(i, moving_line_vertical, VGA_COLOR_BLACK);
+        // }
+
+        // for(int i = 0; i <= 239; i++)
+        // {
+        //     API_internalcall_setpixel(moving_line_horizontal - 1, i, VGA_COLOR_WHITE);
+        //     API_internalcall_setpixel(moving_line_horizontal, i, VGA_COLOR_BLACK);
+        // }
+        
+        // if(moving_line_horizontal >= 320)
+        // {
+        //     moving_line_horizontal = 0;
+        // } else 
+        // {
+        //     moving_line_horizontal++;
+        // }
+
+        // if(moving_line_vertical >= 240)
+        // {
+        //     moving_line_vertical = 0;
+        // } else 
+        // {
+        //     moving_line_vertical++;
+        // }
+        // HAL_Delay(20);
+
+        //main_test();
+        update_animation();
+
+        if (uart2_received == 1)
         {
-            update_animation();
-            
+            uart2_received = 0;
+            //FRONT_command_parse(uart2_char_buffer);
+
         }
         
 

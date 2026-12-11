@@ -10,21 +10,12 @@
 
  #include "main.h"
  #include "logic_layer.h"
+ #include "EE_API.h"
  #include <string.h>
  #include <stdlib.h>
+ 
 
-#ifdef TEST_CALLS
-    char test_data[LINE_PARAM_COUNT][MAX_STR_PARAM_LENGTH] = 
-    {
-        "lijn",
-        "1",
-        "1",
-        "100",
-        "100",
-        "rood",
-        "2"
-    };
-#endif
+
 
 //lookup table containing the command name, expected parameter count, error code for incorrect parameter count, and the function pointer to the API function for each command
 static const ValidationLUT_t validationLUT[] = 
@@ -35,9 +26,9 @@ static const ValidationLUT_t validationLUT[] =
     {"bitmap", BITMAP_PARAM_COUNT, 204, LOGIC_APIcommand_bitmap},
     {"clearscreen", CLEARSCREEN_PARAM_COUNT, 205, LOGIC_APIcommand_clearscreen},
     {"wacht", WAIT_PARAM_COUNT, 206, LOGIC_APIcommand_wait},
-    {"herhaal", REPEAT_PARAM_COUNT, 207, LOGIC_APIcommand_repeat},
-    {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
-    {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
+    // {"herhaal", REPEAT_PARAM_COUNT, 207, LOGIC_APIcommand_repeat},
+    // {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
+    // {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
 };
 
 static const int validationLUT_size = sizeof(validationLUT) / sizeof(validationLUT[0]);    //define size of the LUT for readability later
@@ -88,7 +79,9 @@ int LOGIC_APIcommand_line(const char data[][MAX_STR_PARAM_LENGTH])
 
     int thickness = atoi(data[THICKNESS_PARAM]);
 
-    //API_draw_line(x1, y1, x2, y2, color, thickness); //call the API function to draw the line with the transformed data
+    int reserved = 0; //reserved for future use, currently not used
+
+    API_draw_line(x1, y1, x2, y2, color, thickness, reserved); //call the API function to draw the line with the transformed data
 
     return 0;
 }
