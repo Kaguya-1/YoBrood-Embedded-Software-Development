@@ -38,7 +38,21 @@ extern DMA_HandleTypeDef hdma_tim1_up;
 #define VGA_VSYNC_GPIO_Port GPIOB
 
 
- /* function prototypes */
+// ============================================================================================================================================
+
+/* Function prototypes */
+
+// ============================================================================================================================================
+
+
+
+/**
+ * @brief Inits all of the timers, DMA and interrupt settings needed by the library, call this function after initialization of the rest of the system
+ * @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution
+ */
+void API_Init(void);
+
+
 
 /**
  * @brief Draws customizable text on the VGA screen
@@ -55,78 +69,121 @@ extern DMA_HandleTypeDef hdma_tim1_up;
  */
 int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname, int fontsize, int fontstyle, int reserved);
 
+
+
 /**
-    @brief Draws a line from coordinate 1 (x,y) to coordinate 2 (x,y) 
-    @param x_1 position 1, x-coordinate
-    @param y_1 position 1, y-coordinate
-    @param x_2 position 2, x-coordinate
-    @param y_2 position 2, y-coordinate
-    @param color colour of the line to be drawn
-    @param weight not sure what line weight is, maybe thickness of the line
-    @param reserved reserved bit, is currently being ignored
-    @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
- */
- int API_draw_line(int x_1, int y_1, int x_2, int y_2, int color, int weight, int reserved);
-
- /**
-    @brief Draws a customizable rectangle on the VGA screen
-    @param x start 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_draw_rectangle(int x, int y, int width, int height, int color, int filled, int reserved, int reserved2);
-
- /**
-    @brief Schrijft text op het scherm via een aantal parameters
-    @param 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_draw_bitmap(int x_lup, int y_lup, int bm_nr);
-
- /**
-    @brief Schrijft text op het scherm via een aantal parameters
-    @param 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_clearscreen(int color);
+   @brief Draws a line from coordinate 1 (x,y) to coordinate 2 (x,y) 
+   @param x_1 position 1, x-coordinate
+   @param y_1 position 1, y-coordinate
+   @param x_2 position 2, x-coordinate
+   @param y_2 position 2, y-coordinate
+   @param color colour of the line to be drawn
+   @param weight not sure what line weight is, maybe thickness of the line
+   @param reserved reserved bit, is currently being ignored
+   @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
+*/
+int API_draw_line(int x_1, int y_1, int x_2, int y_2, int color, int weight, int reserved);
 
 
- /* Optional function prototypes */
 
- /**
-    @brief Schrijft text op het scherm via een aantal parameters
-    @param 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_wait(int msecs);
-
- /**
-    @brief Schrijft text op het scherm via een aantal parameters
-    @param 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_repeat_commands(int nr_previous_commands, int iterations, int reserved);
-
- /**
-    @brief Schrijft text op het scherm via een aantal parameters
-    @param 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_draw_circle(int x, int y, int radius, int color, int reserved);
-
- /**
-    @brief Schrijft text op het scherm via een aantal parameters
-    @param 
-    @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
- */
- int API_draw_figure(int x_1, int y_1, int x_2, int y_2, int x_3, int y_3, int x_4, int y_4, int x_5, int y_5, int color, int reserved);
+/**
+   @brief Draws a customizable rectangle on the VGA screen
+   @param x X-coordinate to start drawing the rectangle at
+   @param y Y-coordinate to start drawing the rectangle at
+   @param width Width specifies to which x-pixel we need to draw (so, X + width)
+   @param height Height specifies to which y-pixel we need to draw (so, Y + height)
+   @param color Specifies which color the rectangle needs to be
+   @param filled Specifies whether the rectangle needs to be filled or not
+   @param reserved Reserved parameter, not used at the moment
+   @param reserved2 Reserverd2 parameter, not used at the moment
+   @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
+*/
+int API_draw_rectangle(int x, int y, int width, int height, int color, int filled, int reserved, int reserved2);
 
 
-void API_Init(void);
+
+/**
+   @brief Draws a pre-defined bitmap, to draw the bitmap, it needs to be stored in RAM, i.e. needs to be pre-defined
+   @param x_lup X-coordinate to start drawing the bitmap at
+   @param y_lup Y-coordinate to start drawing the bitmap at
+   @param bm_nr Specifies which specific pre-stored bitmap to draw
+   @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
+*/
+int API_draw_bitmap(int x_lup, int y_lup, int bm_nr);
+
+
+
+/**
+   @brief Clears the vga framebuffer with the selected color
+   @param color Defines with which color the screen needs to be filled
+   @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
+*/
+int API_clearscreen(int color);
+
+
+
+// ============================================================================================================================================
+
+/* Optional function prototypes, not yet implemented */
+
+// ============================================================================================================================================
+
+
+
+/**
+   @brief Schrijft text op het scherm via een aantal parameters
+   @param 
+   @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
+*/
+int API_wait(int msecs);
+
+/**
+   @brief Schrijft text op het scherm via een aantal parameters
+   @param 
+   @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
+*/
+int API_repeat_commands(int nr_previous_commands, int iterations, int reserved);
+
+/**
+   @brief Schrijft text op het scherm via een aantal parameters
+   @param 
+   @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
+*/
+int API_draw_circle(int x, int y, int radius, int color, int reserved);
+
+/**
+   @brief Schrijft text op het scherm via een aantal parameters
+   @param 
+   @return de variabele err_code, 0 als de functie correct is uitgevoerd, iets anders als er een fout is opgetreden tijdens het uitvoeren
+*/
+int API_draw_figure(int x_1, int y_1, int x_2, int y_2, int x_3, int y_3, int x_4, int y_4, int x_5, int y_5, int color, int reserved);
+
+
+// ============================================================================================================================================
+
+/* Internal functions used by the library */
+
+// ============================================================================================================================================
+
+
+
+/**
+   @brief Draws a customizable rectangle on the VGA screen
+   @param xp Defines the x-coordinate of the pixel that needs to be changed
+   @param yp Defines the y-coordinate of the pixel that needs to be changed
+   @param color Specifies which color the selected pixel needs to be
+   @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
+*/
+void API_internalcall_setpixel(uint16_t xp, uint16_t yp, uint8_t color);
+
+
+
+
+
 void MX_TIM1_Init(void);
 void MX_TIM2_Init(void);
 void MX_GPIO_Init(void);
 void MX_DMA_Init(void);
-void API_internalcall_setpixel(uint16_t xp, uint16_t yp, uint8_t color);
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 void VGA_framebufferLine_complete(DMA_HandleTypeDef *hdma);
 void VGA_framebufferLine_arm(int line);
