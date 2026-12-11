@@ -116,7 +116,7 @@ int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         return 214; //return error code for invalid filled parameter
 
 
-    //API_draw_rectangle(x, y, width, height, color, filled); //call the API function to draw the rectangle with the transformed data
+    API_draw_rectangle(x, y, width, height, color, filled, 0, 0); //call the API function to draw the rectangle with the transformed data
 
     return 0;
 }
@@ -189,7 +189,7 @@ int LOGIC_APIcommand_clearscreen(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     if (color == 211) //check if the color lookup returned an error code
         return 211; //return error code for unknown color
 
-    //API_clear_screen(color); //call the API function to clear the screen
+    API_clearscreen(color); //call the API function to clear the screen
 
     return 0;
 }

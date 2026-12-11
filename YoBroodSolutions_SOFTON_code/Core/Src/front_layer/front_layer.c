@@ -79,7 +79,7 @@ int FRONT_command_parse(char* buffer){
         huidige_zin = volgende_zin;
     }
 
-    woord_aantal = woord_index - 1;
+    woord_aantal = woord_index;
     data_ready = 1;
     return 0;
 }

@@ -14,14 +14,14 @@
  //defines for debugging
 #define DEBUG_LOGIC_LAYER 0
 
-#ifdef DEBUG_LOGIC_LAYER
+#if DEBUG_LOGIC_LAYER == 1
     #define TEST_CALLS 0
 
 #endif
 
 //define for the expected parameter count for each command
-#define LINE_PARAM_COUNT 7
-#define RECT_PARAM_COUNT 7
+#define LINE_PARAM_COUNT 8
+#define RECT_PARAM_COUNT 8
 #define TEXT_PARAM_COUNT 8
 #define BITMAP_PARAM_COUNT 4
 #define CLEARSCREEN_PARAM_COUNT 2
