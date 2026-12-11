@@ -14,14 +14,14 @@
  //defines for debugging
 #define DEBUG_LOGIC_LAYER 0
 
-#ifdef DEBUG_LOGIC_LAYER
+#if DEBUG_LOGIC_LAYER == 1
     #define TEST_CALLS 0
 
 #endif
 
 //define for the expected parameter count for each command
-#define LINE_PARAM_COUNT 7
-#define RECT_PARAM_COUNT 7
+#define LINE_PARAM_COUNT 8
+#define RECT_PARAM_COUNT 8
 #define TEXT_PARAM_COUNT 8
 #define BITMAP_PARAM_COUNT 4
 #define CLEARSCREEN_PARAM_COUNT 2
@@ -39,16 +39,13 @@
 
 #define TEXT_STRING_PARAM_INDEX 4
 
-//define/enum for struct between front and logic layer
-#define MAX_STR_PARAM_LENGTH 256
-
 //typedefs
 typedef struct
 {
-    const char* command_name;
+    char* command_name;
     int expected_param_count;
     int error_code;
-    int (*callAPI_function)(const char [][MAX_STR_PARAM_LENGTH]);
+    int (*callAPI_function)(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 } ValidationLUT_t;
 
 typedef enum
@@ -97,19 +94,19 @@ typedef struct
 } FontStyleLookup_t;
 
 //function prototypes for logic layer
-int LOGIC_data_validation(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count);
-int LOGIC_APIcommand_line(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-int LOGIC_APIcommand_rect(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-int LOGIC_APIcommand_text(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-int LOGIC_APIcommand_bitmap(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-int LOGIC_APIcommand_clearscreen(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-int LOGIC_APIcommand_wait(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_data_validation(char [][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count);
+int LOGIC_APIcommand_line(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_rect(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_text(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_bitmap(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_clearscreen(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_wait(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 // int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
 // int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
 // int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_color_lookup(const char* color_name);
-int LOGIC_font_lookup(const char* font_input);
-int LOGIC_font_style_lookup(const char* font_style_input);
+int LOGIC_color_lookup(char* color_name);
+int LOGIC_font_lookup(char* font_input);
+int LOGIC_font_style_lookup(char* font_style_input);
 
 #ifdef TEST_CALLS
     int LOGIC_run_test(void);

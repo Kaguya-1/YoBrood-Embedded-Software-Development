@@ -10,11 +10,13 @@
 
 #include <stdint.h>
 #include "SYSTEM_drivers.h"
+#include "front_layer.h"
 #include "EE_API.h"
 #include "front_layer.h"
 #include "stm32f4xx_hal.h"
 #include "main.h"
 #include "logic_layer.h"
+#include "stm32f4xx_hal_uart.h"
 
 
 int moving_counter_1 = 0;
@@ -43,7 +45,7 @@ int prevx1, prevy1, prevx2, prevy2;
 #ifdef TEST_CALLS
     int LOGIC_run_test(void)
     {
-        const char test_data[LINE_PARAM_COUNT][MAX_STR_PARAM_LENGTH] = 
+        const char test_data[LINE_PARAM_COUNT][MAX_COMMAND_ARRAY_WORD_LENGTH] = 
         {
             "lijn", "1", "1", "100", "100", "rood", "2"
         };
@@ -76,11 +78,11 @@ int main(void)
 
     API_draw_line(150, 50, 300, 178, VGA_COLOR_BLUE, 5, 0);
     API_draw_line(315, 215, 20, 150, VGA_COLOR_RED, 5, 0);
-    API_draw_line(315, 215, 315, 150, VGA_COLOR_MAGENTA, 10, 0);
+    API_draw_line(310, 200, 310, 150, VGA_COLOR_MAGENTA, 10, 0);
     API_draw_line(315, 230, 20, 230, VGA_COLOR_CYAN, 5, 0);
 
 
-    //API_draw_rectangle(20, 20, 100, 200, VGA_COLOR_BLUE, 0, 0, 0);
+    API_draw_rectangle(20, 20, 100, 200, VGA_COLOR_BLUE, 1, 0, 0);
 
 
     API_draw_line(20, 20, 50, 70, VGA_COLOR_BLACK, 10, 0);
@@ -89,6 +91,7 @@ int main(void)
 
     SYSTEM_GPIO_Init();
     MX_USART2_UART_Init();
+    HAL_UART_Receive_IT(&huart2, &uart2_char, 1);
     API_Init();
 
     HAL_Delay(1000);
@@ -150,19 +153,25 @@ int main(void)
         // HAL_Delay(20);
 
         //main_test();
-        update_animation();
-
-        if (uart2_received == 1)
+        // if(VGA_VideoFrameActive == 0)
+        // {
+        //     update_animation();
+        // }
+        
+        if(VGA_VideoFrameActive == 0)
         {
-            uart2_received = 0;
-            //FRONT_command_parse(uart2_char_buffer);
+            if (uart2_received == 1)
+            {
+                uart2_received = 0;
+                FRONT_command_parse(uart2_char_buffer);
+            }
+            if (data_ready == 1)
+            {
+                data_ready = 0;
+                FRONT_data_callLOGIC(woord_aantal);
+            }
+        }
 
-        }
-        if (data_ready == 1)
-        {
-            data_ready = 0;
-            FRONT_data_callLOGIC(woord_aantal);
-        }
 
     }
 
@@ -183,8 +192,8 @@ void update_animation(void)
             angle -= TWO_PI;
         }
 
-        int x1 = (int)roundf(centerX);
-        int y1 = (int)roundf(centerY);
+        int x1 = (int)roundf(150 + centerX * cosf(angle));
+        int y1 = (int)roundf(150 + centerY * sinf(angle));
         int x2 = (int)roundf(centerX + radius * cosf(angle));
         int y2 = (int)roundf(centerY + radius * sinf(angle));
 
@@ -195,42 +204,4 @@ void update_animation(void)
 
         API_draw_line(x1, y1, x2, y2, VGA_COLOR_CYAN, 10, 0);
     }
-}
-
-void main_test(void)
-{
-        API_draw_line(0, moving_counter_1, 319, moving_counter_2, VGA_COLOR_BLUE, 5, 0);
-        //API_draw_line(0, moving_counter_1-50, 319, moving_counter_2-20, VGA_COLOR_YELLOW, 15, 0);
-        API_draw_line(0, moving_counter_3, 319, moving_counter_4, VGA_COLOR_RED, 15, 0);
-        //API_draw_line(0, moving_counter_3-150, 319, moving_counter_4-80, VGA_COLOR_MAGENTA, 0, 0);
-
-        if(moving_counter_1 >= 240)
-        {
-            moving_counter_1 = 0;
-        } else {
-            moving_counter_1 += 2;
-        }
-
-        if(moving_counter_2 >= 240)
-        {
-            moving_counter_2 = 0;
-        } else {
-            moving_counter_2 += 1;
-        }
-
-        if(moving_counter_3 >= 240)
-        {
-            moving_counter_3 = 0;
-        } else {
-            moving_counter_3 += 3;
-        }
-
-        if(moving_counter_4 >= 240)
-        {
-            moving_counter_4 = 0;
-        } else {
-            moving_counter_4 += 5;
-        }
-
-        HAL_Delay(10);
 }
