@@ -80,10 +80,12 @@ int FRONT_command_parse(char* buffer){
 
     woord_aantal = woord_index;
     data_ready = 1;
+    return 0;
 }
 
 int FRONT_data_callLOGIC(int woord_aantal){
 
     int error = LOGIC_data_validation(command_array[0],woord_aantal);
+    return error;
     
 }
