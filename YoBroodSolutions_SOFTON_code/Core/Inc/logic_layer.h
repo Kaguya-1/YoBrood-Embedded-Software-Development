@@ -8,12 +8,13 @@
  * @attention Is currently being worked on, not ready for use                                              
  *==================================================================================== */
 
+ #include "main.h"
+
  //defines for debugging
 #define DEBUG_LOGIC_LAYER 0
 
 #ifdef DEBUG_LOGIC_LAYER
     #define TEST_CALLS 0
-
 
 #endif
 
@@ -99,9 +100,13 @@ int LOGIC_APIcommand_text(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_bitmap(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_clearscreen(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_APIcommand_wait(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
-int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
+// int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
+// int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
+// int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
 int LOGIC_color_lookup(const char* color_name);
 int LOGIC_font_lookup(const char* font_input);
 int LOGIC_font_style_lookup(const char* font_style_input);
+
+#ifdef TEST_CALLS
+    int LOGIC_run_test(void);
+#endif
