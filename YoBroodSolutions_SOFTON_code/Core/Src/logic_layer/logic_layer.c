@@ -214,11 +214,23 @@ int LOGIC_color_lookup(char* color_input)
 
     static ColorLookup_t colorLookup[] = 
     {
+        {"zwart", COLOR_BLACK},
         {"rood", COLOR_RED},
         {"groen", COLOR_GREEN},
         {"blauw", COLOR_BLUE},
+        {"cyaan", COLOR_CYAN},
+        {"magenta", COLOR_MAGENTA},
+        {"geel", COLOR_YELLOW},
+        {"lichtrood", COLOR_LIGHTRED},
+        {"lichtgroen", COLOR_LIGHTGREEN},
+        {"lichtblauw", COLOR_LIGHTBLUE},
+        {"lichtcyaan", COLOR_LIGHTCYAN},
+        {"lichtmagenta", COLOR_LIGHTMAGENTA},
+        {"bruin", COLOR_BROWN},
+        {"geel", COLOR_YELLOW},
+        {"grijs", COLOR_GRAY},
         {"wit", COLOR_WHITE},
-        {"zwart", COLOR_BLACK}
+        {"lichtsaliegroen", COLOR_LIGHTSAGEGREEN}
     };
 
 
