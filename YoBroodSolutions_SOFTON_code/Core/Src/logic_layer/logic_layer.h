@@ -25,7 +25,7 @@
 
 //define for the expected parameter count for each command
 #define LINE_PARAM_COUNT 8
-#define RECT_PARAM_COUNT 8
+#define RECT_PARAM_COUNT 9
 #define TEXT_PARAM_COUNT 8
 #define BITMAP_PARAM_COUNT 4
 #define CLEARSCREEN_PARAM_COUNT 2
