@@ -11,8 +11,6 @@
  #include "main.h"
  #include "logic_layer.h"
  #include "EE_API.h"
- #include <string.h>
- #include <stdlib.h>
  
 
 
@@ -226,7 +224,7 @@ int LOGIC_color_lookup(char* color_input)
 
     for(int i = 0; i < COLOR_COUNT; i++)
     {
-        if(strcmp(color_input, colorLookup[i].color_name) == 0)
+        if(LOGIC_LUT_helper(color_input, colorLookup[i].color_name))
             return colorLookup[i].color_enum;
     }
     return 211; // give an error code for unknown color
@@ -246,7 +244,7 @@ int LOGIC_font_lookup(char* font_input)
 
     for(int i = 0; i < FONT_COUNT; i++)
     {
-        if(strcmp(font_input, fontLookup[i].font_name) == 0)
+        if(LOGIC_LUT_helper(font_input, fontLookup[i].font_name))
             return fontLookup[i].font_enum;
     }
     return 212; // give an error code for unknown font
@@ -266,8 +264,23 @@ int LOGIC_font_style_lookup(char* font_style_input)
 
     for(int i = 0; i < FONT_STYLE_COUNT; i++)
     {
-        if(strcmp(font_style_input, fontStyleLookup[i].font_style_name) == 0)
+        if(LOGIC_LUT_helper(font_style_input, fontStyleLookup[i].font_style_name))
             return fontStyleLookup[i].font_style_enum;
     }
     return 213; // give an error code for unknown font style
+}
+
+bool LOGIC_LUT_helper(char* input, char* target)
+{
+    if (input == NULL || target == NULL)
+        return false;
+
+    while (*input != '\0' && isspace((unsigned char)*input)) // Skip leading whitespace
+        input++;
+
+    size_t length = strlen(input);
+    while (length > 0 && isspace((unsigned char)input[length - 1])) // Skip trailing whitespace
+        length--;
+    
+    return (length == strlen(target) && strncmp(input, target, length) == 0); //check if length of input matches target and if the strings are equal
 }

@@ -10,6 +10,10 @@
 
  #include "main.h"
  #include "front_layer.h"
+ #include <string.h>
+ #include <stdlib.h>
+ #include <stdbool.h>
+ #include <ctype.h>
 
  //defines for debugging
 #define DEBUG_LOGIC_LAYER 0
@@ -77,19 +81,19 @@ typedef enum
 
 typedef struct
 {
-    const char* color_name;
+    char* color_name;
     Color_t color_enum;
 } ColorLookup_t;
 
 typedef struct
 {
-    const char* font_name;
+    char* font_name;
     Font_t font_enum;
 } FontLookup_t;
 
 typedef struct
 {
-    const char* font_style_name;
+    char* font_style_name;
     FontStyle_t font_style_enum;
 } FontStyleLookup_t;
 
@@ -107,6 +111,7 @@ int LOGIC_APIcommand_wait(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_color_lookup(char* color_name);
 int LOGIC_font_lookup(char* font_input);
 int LOGIC_font_style_lookup(char* font_style_input);
+bool LOGIC_LUT_helper(char* input, char* target);
 
 #ifdef TEST_CALLS
     int LOGIC_run_test(void);
