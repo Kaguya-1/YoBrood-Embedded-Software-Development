@@ -1,10 +1,17 @@
 #include "EE_API.h"
 #include "main.h"
+#include "stm32f4xx_hal_dma.h"
 #include "stm32f4xx_it.h"
 #include "SYSTEM_drivers.h"
 
 
 volatile uint32_t dbg_t_enable = 0;
+
+uint8_t VGA_BlackLine[VGA_DISPLAY_X + 1] = {0};
+int VGA_LineCounter;
+// This bool is used to track activity of the video frame
+// This can then be used to only make changes to the framebuffer while this bool is false
+bool VGA_VideoFrameActive;
 
 /**
   * @brief This function handles TIM2 global interrupt.
@@ -17,50 +24,6 @@ void TIM2_IRQHandler(void)
   //HAL_TIM_IRQHandler(&htim2);
   /* USER CODE BEGIN TIM2_IRQn 1 */
   __HAL_TIM_CLEAR_IT(&htim2, TIM_IT_CC3); // uncomment HAL_TIM_IRQHandler(&htim2); ^^
-
-  VGA.hsync_cnt++;
-  if (VGA.hsync_cnt >= VGA_VSYNC_PERIODE)
-  {
-    // -----------
-    VGA.hsync_cnt = 0;
-    // Adresspointer first dot
-    VGA.start_adr = (uint32_t)(&VGA_RAM1[0]);
-  }
-
-  // HSync-Pixel
-  GPIOB->BSRR = (VGA.hsync_cnt < VGA_VSYNC_IMP) ? VGA_VSYNC_Pin << 16u: VGA_VSYNC_Pin;
-
-  // Test for DMA start
-  if((VGA.hsync_cnt >= VGA_VSYNC_BILD_START) && (VGA.hsync_cnt <= VGA_VSYNC_BILD_STOP))
-  {
-    // __HAL_TIM_SET_COUNTER(&htim1, 0);
-    
-    // if (HAL_DMA_Start_IT(&hdma_tim1_up, VGA.start_adr,
-    //                      VGA_GPIOE_ODR_ADDRESS, VGA_DISPLAY_X + 1) != HAL_OK)
-    // {
-    //   SYSTEM_error_handler();
-    // }
-    // __HAL_TIM_ENABLE(&htim1);
-
-
-    // Gemini code, not yet examined fully, but should be faster than the above version, because registers are being written directly instead of the above function being called
-    DMA2_Stream5->CR &= ~DMA_SxCR_EN;
-    DMA2->HIFCR = (DMA_HIFCR_CTCIF5 | DMA_HIFCR_CHTIF5 | DMA_HIFCR_CTEIF5 | DMA_HIFCR_CDMEIF5 | DMA_HIFCR_CFEIF5);
-    DMA2_Stream5->NDTR = VGA_DISPLAY_X + 1;
-    DMA2_Stream5->M0AR = VGA.start_adr;
-    DMA2_Stream5->CR |= (DMA_SxCR_TCIE | DMA_SxCR_EN);
-
-    TIM1->CNT = 0;
-    TIM1->CR1 |= TIM_CR1_CEN;
-
-    // DEBUG, is used for calibrating DMA delay
-    if (VGA.hsync_cnt == 100) {
-      dbg_t_enable = TIM2->CNT;
-    }
-
-    if(VGA.hsync_cnt & 0x01)
-      VGA.start_adr += (VGA_DISPLAY_X + 1); // inc after Hsync
-  }
   
   /* USER CODE END TIM2_IRQn 1 */
 }
@@ -71,28 +34,82 @@ void TIM2_IRQHandler(void)
   */
 void DMA2_Stream5_IRQHandler(void)
 {
-  /* USER CODE BEGIN DMA2_Stream5_IRQn 0 */
-
-  // if (__HAL_DMA_GET_IT_SOURCE(&hdma_tim1_up, DMA_IT_TC)) // not needed?
-  // {
-    // Timer1 stop
-    TIM1->DIER &= ~TIM_DIER_UDE;
-    __HAL_TIM_DISABLE(&htim1);
-    GPIOE->BSRR = VGA_GPIO_HINIBBLE << 16u;
-    // DMA2 disable
-    // __HAL_DMA_DISABLE(&hdma_tim1_up); // not needed?
-    // Reset TIM1
-    TIM1->CNT = 0;
-    TIM1->SR = 0;
-    TIM1->DIER |= TIM_DIER_UDE;
-    TIM1->CR1 |= TIM_CR1_CEN;
-    // switch on black
-    GPIOE->BSRR = VGA_GPIO_HINIBBLE << 16u;
-  // }
-
-  /* USER CODE END DMA2_Stream5_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_tim1_up);
-  /* USER CODE BEGIN DMA2_Stream5_IRQn 1 */
+}
 
-  /* USER CODE END DMA2_Stream5_IRQn 1 */
+
+uint32_t VGA_framebufferLine_select(int line)
+{
+  if((VGA.hsync_cnt >= VGA_VSYNC_BILD_START) && (VGA.hsync_cnt <= VGA_VSYNC_BILD_STOP))
+  {
+    // Video frame is active, set the bool tracking this to zero
+    VGA_VideoFrameActive = 1;
+    // Line doubling, 37-36 / 2 = 0,5 -> averages out to 1, 38-36 / 2 = 1, so still one
+    // This doubles the lines, which is needed with the current resolution of 320x240
+    uint32_t VGA_SelectedRow = (line - VGA_VSYNC_BILD_START) / 2U;
+    return (uint32_t)&VGA_RAM1[VGA_SelectedRow * (VGA_DISPLAY_X + 1U)];
+  } else {
+    // Video frame is not active, set the bool tracking this to zero
+    VGA_VideoFrameActive = 0;
+    // Return a black line when we have reached the end of the video frame
+    return (uint32_t)VGA_BlackLine;
+  }
+}
+
+
+void VGA_framebufferLine_arm(int line)
+{
+  // Disable dma requests for timer 1
+  TIM1->DIER &= ~TIM_DIER_UDE;
+  // Write 0 to control register for timer 1, disabling timer 1 in the process
+  TIM1->CR1 &= ~TIM_CR1_CEN;
+  // Set the count of timer 1 to 0
+  TIM1->CNT = 0;
+  // Reset status flags for timer 1
+  TIM1->SR = 0;
+
+  // Start the DMA in interrupt mode
+  if(HAL_DMA_Start_IT(&hdma_tim1_up, VGA_framebufferLine_select(line), VGA_GPIOE_ODR_ADDRESS, VGA_DISPLAY_X + 1U) != HAL_OK)
+  {
+    SYSTEM_error_handler();
+    return;
+  }
+
+  // Enable the DMA update request for timer 1
+  __HAL_TIM_ENABLE_DMA(&htim1, TIM_DMA_UPDATE);
+  // Write 1 to control register for timer 1, it is now waiting for the next trigger from TIM2
+  TIM1->CR1 |= TIM_CR1_CEN;
+}
+
+
+
+/**
+ * @brief Handles initialization of the next DMA transfer and toggles the HSYNC pin
+ * @param hdma pointer to the dma that executed this function
+ */
+void VGA_framebufferLine_complete(DMA_HandleTypeDef *hdma)
+{
+  // Check if the callback really was from a tim1_up request for the dma
+  if(hdma != &hdma_tim1_up)
+  {
+    return;
+  }
+
+  // Up the linecounter with 1
+  VGA_LineCounter++;
+
+  // Check whether we have reached the end of the frame
+  if (VGA_LineCounter >= VGA_VSYNC_PERIODE)
+  {
+    VGA_LineCounter = 0;
+  }
+
+  // Write linecounter to the hsync counter
+  VGA.hsync_cnt = VGA_LineCounter;
+
+  // Disables and enables the hsync pin based on the hsync_cnt in the VGA struct
+  GPIOB->BSRR = (VGA.hsync_cnt < VGA_VSYNC_IMP) ? VGA_VSYNC_Pin << 16u: VGA_VSYNC_Pin;
+
+  // Arm the next framebuffer line
+  VGA_framebufferLine_arm(VGA_LineCounter);
 }

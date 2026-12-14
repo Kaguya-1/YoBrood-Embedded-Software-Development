@@ -1,9 +1,10 @@
 #include "front_layer.h"
+#include "logic_layer.h"
 #include <stdio.h>
 #include <string.h>
 
 unsigned char uart2_char;
-char uart2_char_buffer [MAX_BUFFER_LENGTH];
+char uart2_char_buffer [MAX_BUFFER_LENGTH] = {0};
 char command_array[MAX_COMMAND_ARRAY_SENTENCES_LENGTH][MAX_COMMAND_ARRAY_LINE_LENGTH][MAX_COMMAND_ARRAY_WORD_LENGTH] __attribute__((section(".ccmram")));
 int uart2_received = 0;
 int data_ready = 0;
@@ -57,7 +58,7 @@ int FRONT_command_parse(char* buffer){
 
         char *token = strtok(huidige_zin, ",");
 
-        while (token != NULL && woord_index < 5) {
+        while (token != NULL && woord_index < MAX_COMMAND_ARRAY_LINE_LENGTH) {
             int i = 0; // Index voor de char aantal in de buffer
             int j = 0; // Index voor de char aantal in doel_array
 
@@ -87,5 +88,4 @@ int FRONT_data_callLOGIC(int woord_aantal){
 
     int error = LOGIC_data_validation(command_array[0],woord_aantal);
     return error;
-    
 }

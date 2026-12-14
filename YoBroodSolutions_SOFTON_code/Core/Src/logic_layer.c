@@ -34,7 +34,7 @@ static const ValidationLUT_t validationLUT[] =
 static const int validationLUT_size = sizeof(validationLUT) / sizeof(validationLUT[0]);    //define size of the LUT for readability later
 
 // Validate the data received from the front layer
-int LOGIC_data_validation(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count)
+int LOGIC_data_validation(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count)
 {
     if(parameter_count < 1)
         return 210; // No command provided
@@ -55,7 +55,7 @@ int LOGIC_data_validation(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH], int 
 }
 
 // Call the API function for drawing a line
-int LOGIC_APIcommand_line(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_line(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
    enum 
     {
@@ -86,7 +86,7 @@ int LOGIC_APIcommand_line(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_rect(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -116,12 +116,12 @@ int LOGIC_APIcommand_rect(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         return 214; //return error code for invalid filled parameter
 
 
-    //API_draw_rectangle(x, y, width, height, color, filled); //call the API function to draw the rectangle with the transformed data
+    API_draw_rectangle(x, y, width, height, color, filled, 0, 0); //call the API function to draw the rectangle with the transformed data
 
     return 0;
 }
 
-int LOGIC_APIcommand_text(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_text(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -137,7 +137,7 @@ int LOGIC_APIcommand_text(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 
     int x = atoi(data[X_PARAM]);
     int y = atoi(data[Y_PARAM]);
-    const char* text = data[TEXT_STRING_PARAM];
+    char* text = data[TEXT_STRING_PARAM];
 
     int color = LOGIC_color_lookup(data[COLOR_PARAM]);
     if (color == 211) //check if the color lookup returned an error code
@@ -158,7 +158,7 @@ int LOGIC_APIcommand_text(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_bitmap(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_bitmap(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -177,7 +177,7 @@ int LOGIC_APIcommand_bitmap(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_clearscreen(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_clearscreen(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -189,12 +189,12 @@ int LOGIC_APIcommand_clearscreen(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH
     if (color == 211) //check if the color lookup returned an error code
         return 211; //return error code for unknown color
 
-    //API_clear_screen(color); //call the API function to clear the screen
+    API_clearscreen(color); //call the API function to clear the screen
 
     return 0;
 }
 
-int LOGIC_APIcommand_wait(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_wait(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -209,12 +209,12 @@ int LOGIC_APIcommand_wait(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     return 0;
 }
 
-int LOGIC_color_lookup(const char* color_input)
+int LOGIC_color_lookup(char* color_input)
 {
     if (color_input == NULL)
         return 211;
 
-    static const ColorLookup_t colorLookup[] = 
+    static ColorLookup_t colorLookup[] = 
     {
         {"rood", COLOR_RED},
         {"groen", COLOR_GREEN},
@@ -232,12 +232,12 @@ int LOGIC_color_lookup(const char* color_input)
     return 211; // give an error code for unknown color
 }
 
-int LOGIC_font_lookup(const char* font_input)
+int LOGIC_font_lookup(char* font_input)
 {
     if (font_input == NULL)
         return 212;
 
-    static const FontLookup_t fontLookup[] = 
+    static FontLookup_t fontLookup[] = 
     {
         {"arial", FONT_ARIAL},
         {"verdana", FONT_TIMES_NEW_ROMAN},
@@ -252,12 +252,12 @@ int LOGIC_font_lookup(const char* font_input)
     return 212; // give an error code for unknown font
 }
 
-int LOGIC_font_style_lookup(const char* font_style_input)
+int LOGIC_font_style_lookup(char* font_style_input)
 {
     if (font_style_input == NULL)
         return 213;
 
-    static const FontStyleLookup_t fontStyleLookup[] = 
+    static FontStyleLookup_t fontStyleLookup[] = 
     {
         {"normaal", FONT_STYLE_NORMAL},
         {"vet", FONT_STYLE_THICK},
