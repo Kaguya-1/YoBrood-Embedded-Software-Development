@@ -106,10 +106,10 @@ int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         return 211; //return error code for unknown color
 
     int filled = 0;
-    if (strcmp(data[FILLED_PARAM], "1") == 0)
-        filled = 1;
-    else if (strcmp(data[FILLED_PARAM], "0") == 0)
+    if (LOGIC_LUT_helper(data[FILLED_PARAM], "0"))
         filled = 0;
+    else if (LOGIC_LUT_helper(data[FILLED_PARAM], "1"))
+        filled = 1;
     else
         return 214; //return error code for invalid filled parameter
 
