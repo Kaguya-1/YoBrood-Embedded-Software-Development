@@ -11,8 +11,6 @@
  #include "main.h"
  #include "logic_layer.h"
  #include "EE_API.h"
- 
-
 
 
 //lookup table containing the command name, expected parameter count, error code for incorrect parameter count, and the function pointer to the API function for each command
@@ -28,6 +26,8 @@ static const ValidationLUT_t validationLUT[] =
     // {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
     // {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
 };
+
+
 
 static const int validationLUT_size = sizeof(validationLUT) / sizeof(validationLUT[0]);    //define size of the LUT for readability later
 
@@ -81,6 +81,7 @@ int LOGIC_APIcommand_line(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 
     API_draw_line(x1, y1, x2, y2, color, thickness, reserved); //call the API function to draw the line with the transformed data
 
+    // Store the command in the command storage
     return 0;
 }
 
@@ -205,6 +206,19 @@ int LOGIC_APIcommand_wait(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     //API_wait(time); //call the API function to wait
 
     return 0;
+}
+
+int LOGIC_APIcommand_repeat(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+{
+    enum 
+    {
+        COMMAND_NAME,
+        PAST_COMMAND_COUNT_PARAM,
+        REPEAT_COUNT_PARAM
+    };
+
+    int command_count = atoi(data[PAST_COMMAND_COUNT_PARAM]); //convert the second parameter to an integer for the number of previous commands to repeat
+    int repeat = atoi(data[REPEAT_COUNT_PARAM]); //convert the third parameter to an integer for the repeat count
 }
 
 int LOGIC_color_lookup(char* color_input)

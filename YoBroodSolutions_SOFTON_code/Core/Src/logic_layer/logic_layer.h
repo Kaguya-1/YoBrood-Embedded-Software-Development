@@ -43,6 +43,8 @@
 
 #define TEXT_STRING_PARAM_INDEX 4
 
+#define MAX_COMMAND_REPEAT_COUNT 3
+
 //typedefs
 typedef struct
 {
@@ -116,9 +118,9 @@ int LOGIC_APIcommand_text(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_bitmap(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_clearscreen(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_wait(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-// int LOGIC_APIcommand_repeat(const char [][MAX_STR_PARAM_LENGTH]);
-// int LOGIC_APIcommand_circle(const char [][MAX_STR_PARAM_LENGTH]);
-// int LOGIC_APIcommand_figure(const char [][MAX_STR_PARAM_LENGTH]);
+int LOGIC_APIcommand_repeat(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+// int LOGIC_APIcommand_circle(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+// int LOGIC_APIcommand_figure(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_color_lookup(char* color_name);
 int LOGIC_font_lookup(char* font_input);
 int LOGIC_font_style_lookup(char* font_style_input);
