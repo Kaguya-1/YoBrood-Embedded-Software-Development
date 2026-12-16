@@ -6,6 +6,7 @@
 #define MAX_COMMAND_ARRAY_SENTENCES_LENGTH 50
 #define LFEED 10
 #define END_OF_COMMAND 0
+#define UART_RETURN_LINE 13
 
 extern UART_HandleTypeDef huart2;
 extern unsigned char uart2_char; 
@@ -18,4 +19,4 @@ extern int woord_aantal;
 void MX_USART2_UART_Init(void);
 void FRONT_uart_readAndSave(void);
 int FRONT_command_parse(char* buffer);
-int FRONT_data_callLOGIC();
+int FRONT_data_callLOGIC(void);

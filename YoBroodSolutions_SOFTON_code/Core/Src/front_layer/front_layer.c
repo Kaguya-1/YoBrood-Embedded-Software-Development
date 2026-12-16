@@ -18,7 +18,8 @@ void FRONT_uart_readAndSave(void)
 {
     uart2_char_buffer[buffer_pos] = uart2_char;
 
-    if (uart2_char_buffer[buffer_pos] == LFEED){
+    if (uart2_char_buffer[buffer_pos] == LFEED)
+    {
 			uart2_char_buffer[buffer_pos] = END_OF_COMMAND;
 			uart2_char_buffer[buffer_pos+1] = END_OF_COMMAND;
 
@@ -30,7 +31,8 @@ void FRONT_uart_readAndSave(void)
 		//uart2_char_buffer[++buffer_pos] = '\0';       // first, skip to last position, then close string
         buffer_pos = 0;
 	}
-    else {
+    else 
+    {
         buffer_pos++;
     }
 }
@@ -40,27 +42,30 @@ int FRONT_command_parse(char* buffer){
     int woord_index = 0;
     int error = 0;
     
-    if (zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH) {
+    if (zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH)
+    {
         zin_index = 0;
     }
 
-    for (char *huidige_zin = buffer; *huidige_zin != END_OF_COMMAND && *(huidige_zin+1) != END_OF_COMMAND; zin_index++) {
+    for (char *huidige_zin = buffer; *huidige_zin != END_OF_COMMAND && *(huidige_zin+1) != END_OF_COMMAND; zin_index++) 
+    {
 
         if(zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1)
-        {
             return 100;
-        }
+        
 
         int zin_lengte = strlen(huidige_zin);
         char *volgende_zin = huidige_zin + zin_lengte + 1;
 
         woord_index = 0;
 
-        for (char *token = strtok(huidige_zin, ","); token != END_OF_COMMAND && token != NULL && woord_index < MAX_COMMAND_ARRAY_LINE_LENGTH-1; token = strtok(NULL, ","), woord_index++) {
+        for (char *token = strtok(huidige_zin, ","); token != END_OF_COMMAND && token != NULL && woord_index < MAX_COMMAND_ARRAY_LINE_LENGTH-1; token = strtok(NULL, ","), woord_index++) 
+        {
            
             int woord_grootte = strlen(token);
             int i; 
-            for (i = 0; i < woord_grootte && i < MAX_COMMAND_ARRAY_WORD_LENGTH-1; i++) {
+            for (i = 0; i < woord_grootte && i < MAX_COMMAND_ARRAY_WORD_LENGTH-1; i++) 
+            {
                 command_array[zin_index][woord_index][i] = token[i];
             }
             
@@ -73,9 +78,12 @@ int FRONT_command_parse(char* buffer){
 
     }
 
-    if (zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1) {
+    if (zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1) 
+    {
         command_array[0][0][0] = 0;
-    } else {
+    } 
+    else 
+    {
         command_array[zin_index][0][0] = 0;
     }
 
@@ -86,18 +94,20 @@ int FRONT_command_parse(char* buffer){
     return error;
 }
 
-int FRONT_data_callLOGIC(){
+int FRONT_data_callLOGIC(void){
 
-    
-    
     int error = LOGIC_data_validation(command_array[command_index],woord_index_array[command_index]);
-    if (command_index < MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1) {
+    if (command_index < MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1) 
+    {
         command_index++;
-    } else {
+    } 
+    else 
+    {
         command_index = 0;
     }
 
-    if (command_array[command_index][0][0] == 0) {
+    if (command_array[command_index][0][0] == 0) 
+    {
         data_ready = 0;
     }
 
