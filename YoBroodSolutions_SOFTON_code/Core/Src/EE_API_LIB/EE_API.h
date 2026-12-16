@@ -277,3 +277,57 @@ extern uint8_t VGA_RAM1[(VGA_DISPLAY_X+1)*VGA_DISPLAY_Y];
 
 extern int VGA_LineCounter;
 extern bool VGA_VideoFrameActive;
+
+
+
+
+// Extern const arrays for the bitmaps of the pre-rasterized text
+// Options are calibri, text 2 and text 3
+// All texts have normal, bold and italic options
+extern const uint8_t calibri_8ptBitmaps[];
+extern const uint8_t calibri_10ptBitmaps[];
+extern const uint8_t calibri_12ptBitmaps[];
+extern const uint8_t calibri_8ptBoldBitmaps[];
+extern const uint8_t calibri_10ptBoldBitmaps[];
+extern const uint8_t calibri_12ptBoldBitmaps[];
+extern const uint8_t calibri_8ptItalicBitmaps[];
+extern const uint8_t calibri_10ptItalicBitmaps[];
+extern const uint8_t calibri_12ptItalicBitmaps[];
+extern const uint8_t consolas_8ptBitmaps[]; 
+extern const uint8_t consolas_10ptBitmaps[];
+extern const uint8_t consolas_12ptBitmaps[];
+extern const uint8_t consolas_8ptBoldBitmaps[];
+extern const uint8_t consolas_10ptBoldBitmaps[];
+extern const uint8_t consolas_12ptBoldBitmaps[];
+extern const uint8_t consolas_8ptItalicBitmaps[];
+extern const uint8_t consolas_10ptItalicBitmaps[];
+extern const uint8_t consolas_12ptItalicBitmaps[];
+extern const uint8_t blackadderITC_8ptBitmaps[];
+extern const uint8_t blackadderITC_10ptBitmaps[];
+extern const uint8_t blackadderITC_12ptBitmaps[];
+extern const uint8_t blackadderITC_14ptBitmaps[];
+extern const uint8_t blackadderITC_8ptBoldBitmaps[];
+extern const uint8_t blackadderITC_10ptBoldBitmaps[];
+extern const uint8_t blackadderITC_12ptBoldBitmaps[];
+extern const uint8_t blackadderITC_14ptBoldBitmaps[];
+extern const uint8_t blackadderITC_8ptItalicBitmaps[];
+extern const uint8_t blackadderITC_10ptItalicBitmaps[];
+extern const uint8_t blackadderITC_12ptItalicBitmaps[];
+extern const uint8_t blackadderITC_14ptItalicBitmaps[];
+
+
+typedef struct
+{
+    const uint8_t Char_width;   // Width of the character in pixels
+    const uint16_t Start_index;     // Starting index of the array, tells code where the character starts
+} FONT_CHAR_INFO;
+
+typedef struct
+{
+    const uint8_t heightPages;       // Hoogte (in bytes of pixels)
+    const uint8_t startChar;         // Eerste karakter (bijv. '!')
+    const uint8_t endChar;           // Laatste karakter (bijv. '~')
+    const uint8_t spacePixels;       // Breedte van een spatie in pixels
+    const FONT_CHAR_INFO *charInfo;  // Pointer naar de descriptor-tabel
+    const uint8_t *data;             // Pointer naar de bitmap-array
+} FONT_INFO;
