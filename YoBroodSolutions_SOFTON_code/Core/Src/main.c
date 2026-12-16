@@ -168,7 +168,7 @@ int main(void)
             if (data_ready == 1)
             {
                 data_ready = 0;
-                FRONT_data_callLOGIC(woord_aantal);
+                FRONT_data_callLOGIC();
             }
         }
 

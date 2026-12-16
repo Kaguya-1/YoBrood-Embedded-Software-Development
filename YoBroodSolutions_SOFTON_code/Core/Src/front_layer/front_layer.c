@@ -6,19 +6,22 @@
 unsigned char uart2_char;
 char uart2_char_buffer [MAX_BUFFER_LENGTH] = {0};
 char command_array[MAX_COMMAND_ARRAY_SENTENCES_LENGTH][MAX_COMMAND_ARRAY_LINE_LENGTH][MAX_COMMAND_ARRAY_WORD_LENGTH] __attribute__((section(".ccmram")));
+int woord_index_array[MAX_COMMAND_ARRAY_SENTENCES_LENGTH] = {0};
 int uart2_received = 0;
 int data_ready = 0;
 int woord_aantal = 0;
-// int  parsed_word_count[MAX_COMMAND_ARRAY_SENTENCES_LENGTH];                        // aantal woorden per zin
-// int  parsed_sentence_count;                                   // aantal zinnen in deze aanroep
+int zin_index = 0;
+int command_index = 0;
+int buffer_pos = 0;
 
-void FRONT_uart_readAndSave(void){
-    static int buffer_pos = 0;
-
+void FRONT_uart_readAndSave(void)
+{
     uart2_char_buffer[buffer_pos] = uart2_char;
 
     if (uart2_char_buffer[buffer_pos] == LFEED){
-			uart2_char_buffer[buffer_pos] = 0;
+			uart2_char_buffer[buffer_pos] = END_OF_COMMAND;
+			uart2_char_buffer[buffer_pos+1] = END_OF_COMMAND;
+
 			uart2_received = 1;
             buffer_pos++;
     }
@@ -32,60 +35,71 @@ void FRONT_uart_readAndSave(void){
     }
 }
 
-/*
-    Functie voor het verdelen van de bufferinhoud in het array
-
-    checkt einde van de eerste zin, neemt de eerste zin en voor alles tot ',' overschrijven in array Line 1.
-    Dit tot einde zin, dan volgende Sentence plekje en vanaf de pointer naar de volgende zin in het array.
-
-    Nog toevoegen: Als einde buffer, dan weer bij eerste plekje beginnen?
-
-*/
-
 int FRONT_command_parse(char* buffer){
 
-    int zin_index = 0; // om naar volgende zin te gaan
     int woord_index = 0;
-    char *huidige_zin = buffer; // point naar het begin van de eerste zin in buffer
-    // char doel_array[MAX_COMMAND_ARRAY_SENTENCES_LENGTH][MAX_COMMAND_ARRAY_LINE_LENGTH][MAX_COMMAND_ARRAY_WORD_LENGTH];  // 3D-array waar info in moet
-
-
-
-    while (*huidige_zin != '\0' && zin_index < MAX_COMMAND_ARRAY_SENTENCES_LENGTH) {
-
-        int zin_lengte = strlen(huidige_zin); //(Om STOMMMEEEE strtok \0 te vermijden) maakt zin_lengt zo groot tot \0 teken tegenkomt
-        char *volgende_zin = huidige_zin + zin_lengte + 1;
-
-        char *token = strtok(huidige_zin, ",");
-
-        while (token != NULL && woord_index < MAX_COMMAND_ARRAY_LINE_LENGTH) {
-            int i = 0; // Index voor de char aantal in de buffer
-            int j = 0; // Index voor de char aantal in doel_array
-
-
-            while (token[i] != '\0' && j < MAX_COMMAND_ARRAY_WORD_LENGTH-1) {
-                command_array[zin_index][woord_index][j] = token[i];
-                i++;
-                j++;
-            }
-
-            command_array[zin_index][woord_index][j] = '\0';
-            woord_index++;
-
-            token = strtok(NULL, ",");
-        }
-        zin_index++;
-
-        huidige_zin = volgende_zin;
+    int error = 0;
+    
+    if (zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH) {
+        zin_index = 0;
     }
 
-    woord_aantal = woord_index;
+    for (char *huidige_zin = buffer; *huidige_zin != END_OF_COMMAND && *(huidige_zin+1) != END_OF_COMMAND; zin_index++) {
+
+        if(zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1)
+        {
+            return 100;
+        }
+
+        int zin_lengte = strlen(huidige_zin);
+        char *volgende_zin = huidige_zin + zin_lengte + 1;
+
+        woord_index = 0;
+
+        for (char *token = strtok(huidige_zin, ","); token != END_OF_COMMAND && token != NULL && woord_index < MAX_COMMAND_ARRAY_LINE_LENGTH-1; token = strtok(NULL, ","), woord_index++) {
+           
+            int woord_grootte = strlen(token);
+            int i; 
+            for (i = 0; i < woord_grootte && i < MAX_COMMAND_ARRAY_WORD_LENGTH-1; i++) {
+                command_array[zin_index][woord_index][i] = token[i];
+            }
+            
+            command_array[zin_index][woord_index][i] = '\0';
+            
+        }
+
+        woord_index_array[zin_index] = woord_index;
+        huidige_zin = volgende_zin;
+
+    }
+
+    if (zin_index >= MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1) {
+        command_array[0][0][0] = 0;
+    } else {
+        command_array[zin_index][0][0] = 0;
+    }
+
+    // Reset buffer_pos hier, als we buffer_pos niet resetten gaat FRONT_command_parse de volgende keer
+    // weer zoeken in de eerste positie van de uart buffer, maar is in feite de nieuwe zin na het eerste commando geschreven
+    buffer_pos = 0;
     data_ready = 1;
-    return 0;
+    return error;
 }
 
-int FRONT_data_callLOGIC(int woord_aantal){
+int FRONT_data_callLOGIC(){
 
-    int error = LOGIC_data_validation(command_array[0],woord_aantal);
+    
+    
+    int error = LOGIC_data_validation(command_array[command_index],woord_index_array[command_index]);
+    if (command_index < MAX_COMMAND_ARRAY_SENTENCES_LENGTH-1) {
+        command_index++;
+    } else {
+        command_index = 0;
+    }
+
+    if (command_array[command_index][0][0] == 0) {
+        data_ready = 0;
+    }
+
     return error;
 }
