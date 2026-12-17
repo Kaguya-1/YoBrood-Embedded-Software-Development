@@ -33,6 +33,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   Drivers/STM32F4xx_HAL_Driver/Inc
   Drivers/CMSIS/Core/Include
   Drivers/CMSIS/Device/ST/STM32F4xx/Include
+  Core/Src/logic_layer
 )
 
 # Compiler options

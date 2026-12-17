@@ -11,10 +11,6 @@
  #include "main.h"
  #include "logic_layer.h"
  #include "EE_API.h"
- #include <string.h>
- #include <stdlib.h>
- 
-
 
 
 //lookup table containing the command name, expected parameter count, error code for incorrect parameter count, and the function pointer to the API function for each command
@@ -30,6 +26,8 @@ static const ValidationLUT_t validationLUT[] =
     // {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
     // {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
 };
+
+
 
 static const int validationLUT_size = sizeof(validationLUT) / sizeof(validationLUT[0]);    //define size of the LUT for readability later
 
@@ -83,6 +81,7 @@ int LOGIC_APIcommand_line(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 
     API_draw_line(x1, y1, x2, y2, color, thickness, reserved); //call the API function to draw the line with the transformed data
 
+    // Store the command in the command storage
     return 0;
 }
 
@@ -108,10 +107,10 @@ int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         return 211; //return error code for unknown color
 
     int filled = 0;
-    if (strcmp(data[FILLED_PARAM], "1") == 0)
-        filled = 1;
-    else if (strcmp(data[FILLED_PARAM], "0") == 0)
+    if (LOGIC_LUT_helper(data[FILLED_PARAM], "0"))
         filled = 0;
+    else if (LOGIC_LUT_helper(data[FILLED_PARAM], "1"))
+        filled = 1;
     else
         return 214; //return error code for invalid filled parameter
 
@@ -209,6 +208,19 @@ int LOGIC_APIcommand_wait(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     return 0;
 }
 
+int LOGIC_APIcommand_repeat(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+{
+    enum 
+    {
+        COMMAND_NAME,
+        PAST_COMMAND_COUNT_PARAM,
+        REPEAT_COUNT_PARAM
+    };
+
+    int command_count = atoi(data[PAST_COMMAND_COUNT_PARAM]); //convert the second parameter to an integer for the number of previous commands to repeat
+    int repeat = atoi(data[REPEAT_COUNT_PARAM]); //convert the third parameter to an integer for the repeat count
+}
+
 int LOGIC_color_lookup(char* color_input)
 {
     if (color_input == NULL)
@@ -216,17 +228,29 @@ int LOGIC_color_lookup(char* color_input)
 
     static ColorLookup_t colorLookup[] = 
     {
+        {"zwart", COLOR_BLACK},
         {"rood", COLOR_RED},
         {"groen", COLOR_GREEN},
         {"blauw", COLOR_BLUE},
+        {"cyaan", COLOR_CYAN},
+        {"magenta", COLOR_MAGENTA},
+        {"geel", COLOR_YELLOW},
+        {"lichtrood", COLOR_LIGHTRED},
+        {"lichtgroen", COLOR_LIGHTGREEN},
+        {"lichtblauw", COLOR_LIGHTBLUE},
+        {"lichtcyaan", COLOR_LIGHTCYAN},
+        {"lichtmagenta", COLOR_LIGHTMAGENTA},
+        {"bruin", COLOR_BROWN},
+        {"geel", COLOR_YELLOW},
+        {"grijs", COLOR_GRAY},
         {"wit", COLOR_WHITE},
-        {"zwart", COLOR_BLACK}
+        {"lichtsaliegroen", COLOR_LIGHTSAGEGREEN}
     };
 
 
     for(int i = 0; i < COLOR_COUNT; i++)
     {
-        if(strcmp(color_input, colorLookup[i].color_name) == 0)
+        if(LOGIC_LUT_helper(color_input, colorLookup[i].color_name))
             return colorLookup[i].color_enum;
     }
     return 211; // give an error code for unknown color
@@ -246,7 +270,7 @@ int LOGIC_font_lookup(char* font_input)
 
     for(int i = 0; i < FONT_COUNT; i++)
     {
-        if(strcmp(font_input, fontLookup[i].font_name) == 0)
+        if(LOGIC_LUT_helper(font_input, fontLookup[i].font_name))
             return fontLookup[i].font_enum;
     }
     return 212; // give an error code for unknown font
@@ -266,8 +290,23 @@ int LOGIC_font_style_lookup(char* font_style_input)
 
     for(int i = 0; i < FONT_STYLE_COUNT; i++)
     {
-        if(strcmp(font_style_input, fontStyleLookup[i].font_style_name) == 0)
+        if(LOGIC_LUT_helper(font_style_input, fontStyleLookup[i].font_style_name))
             return fontStyleLookup[i].font_style_enum;
     }
     return 213; // give an error code for unknown font style
+}
+
+bool LOGIC_LUT_helper(char* input, char* target)
+{
+    if (input == NULL || target == NULL)
+        return false;
+
+    while (*input != '\0' && isspace((unsigned char)*input)) // Skip leading whitespace
+        input++;
+
+    size_t length = strlen(input);
+    while (length > 0 && isspace((unsigned char)input[length - 1])) // Skip trailing whitespace
+        length--;
+    
+    return (length == strlen(target) && strncmp(input, target, length) == 0); //check if length of input matches target and if the strings are equal
 }
