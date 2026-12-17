@@ -61,13 +61,13 @@ void API_Init(void);
  * @param y_lup y position to start writing the text
  * @param color colour of the text to be written
  * @param text pointer to the text that needs to be written
- * @param fontname pointer to the name of the font that was selected
+ * @param fontname specifies which font was used
  * @param fontsize the size of the font
  * @param fontstyle style of the chosen font, i.e. bold, italic, etc.
  * @param reserved reserved bit, is currently being ignored
  * @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution
  */
-int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname, int fontsize, int fontstyle, int reserved);
+int API_draw_text(int x_lup, int y_lup, int color, char *text, int fontname, int fontsize, int fontstyle, int reserved);
 
 
 
@@ -78,7 +78,7 @@ int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname, i
    @param x_2 position 2, x-coordinate
    @param y_2 position 2, y-coordinate
    @param color colour of the line to be drawn
-   @param weight not sure what line weight is, maybe thickness of the line
+   @param weight thickness of the line
    @param reserved reserved bit, is currently being ignored
    @return Returns the variable err_code, 0 if the function executed correctly, between 300 and 399 if there was an error during execution 
 */
@@ -222,7 +222,7 @@ uint32_t VGA_framebufferLine_select(int line);
 #define VGA_COLOR_GRAY 0x6D
 #define VGA_COLOR_WHITE 0xFF
 // This will be lichtsaliegroen!
-#define VGA_COLOR_LIGHTSAGEGREEN 0xDE
+#define VGA_COLOR_LIGHTSAGEGREEN 0xBA
 
 // Boundaries of the vga display /2, because of the available RAM and oscilator options
 #define VGA_DISPLAY_X   320
@@ -284,6 +284,27 @@ extern bool VGA_VideoFrameActive;
 // Extern const arrays for the bitmaps of the pre-rasterized text
 // Options are calibri, text 2 and text 3
 // All texts have normal, bold and italic options
+#define ASCII_TABLE_SPACE_CHAR 32
+#define ASCII_TABLE_CHAR_OFFSET 33
+#define ASCII_TABLE_CHAR_START 33
+#define ASCII_TABLE_CHAR_END 126
+#define LUT_TABLE_SPACE_CHAR 93
+
+#define FONT_STYLE_NORMAL 0
+#define FONT_STYLE_BOLD 1
+#define FONT_STYLE_ITALIC 2
+
+#define FONT_SIZE_8 0
+#define FONT_SIZE_10 1
+#define FONT_SIZE_12 2
+#define FONT_SIZE_14 3
+#define FONT_SIZE_16 4
+
+#define FONT_NAME_CALIBRI 0
+#define FONT_NAME_CONSOLAS 1
+#define FONT_NAME_BLACKADDER 2
+
+
 extern const uint8_t calibri_8ptBitmaps[];
 extern const uint8_t calibri_10ptBitmaps[];
 extern const uint8_t calibri_12ptBitmaps[];
@@ -331,3 +352,6 @@ typedef struct
     const FONT_CHAR_INFO *charInfo;  // Pointer naar de descriptor-tabel
     const uint8_t *data;             // Pointer naar de bitmap-array
 } FONT_INFO;
+
+
+int API_ascii_determine(int AsciiChar);

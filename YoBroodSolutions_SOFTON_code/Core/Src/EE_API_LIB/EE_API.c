@@ -89,6 +89,86 @@ void API_internalcall_setpixel(uint16_t xp, uint16_t yp, uint8_t color)
   VGA_RAM1[(yp * (VGA_DISPLAY_X + 1)) + xp] = color;
 }
 
+API_draw_text(int x_lup, int y_lup, int color, char *text, int fontname, int fontsize, int fontstyle, int reserved)
+{
+  // Voor elk stukje text moeten we de correcte dinges opzoeken dmv fontname, fontsize en fontstyle
+  // fontsize moet een strcmp worden met de drie fonts
+  // fontstyle moet een strcmp worden met 'normaal', 'cursief' of 'vet'
+  // Voor elk karakter is er een breedte, dus voor het nieuwe karakter is de x coordinaat de breedte van het oude karakter plus waar het programma was gebleven
+  // Y positie blijft altijd gelijk
+  // Setpixel met de kleur, we doen een bittest om te kijken of het een 1 of een 0 is, dus de struct als een mask beschouwen
+  // En dan setpixel als de mask 1 is
+
+  // Sowieso moet er een LUT komen die de rauwe ascii waardes linkt aan de juiste karakters
+
+  // Dus stap 1 wordt LUT om te kijken welk karakter we willen tekenen
+  // Stap 2 is kijken welke fontstyle, fontsize en fontname we hebben, fontname dmv strcmp met 'normaal', 'cursief' of 'vet'
+  // Stap 3 is deze info invullen en maybe een switch case of if statement doen om de juiste array aan te roepen
+  // Stap 4 is itereren door de array obv de beginpositie en hoe lang deze duurt obv van de char width
+
+  fontstyle
+ 0 = normaal
+ 1 = vet
+ 2 = cursief
+
+ fontsize
+ spreekt voorzich
+ 0 = 8
+ 1 = 10
+ 2 = 12
+ 3 = 14
+ etc.
+
+ fontname
+ 0 = calibri
+ 1 = consolas
+ 2 = blackadder ITC
+
+ 
+  if(fontname == FONT_NAME_CALIBRI && fontsize == FONT_SIZE_8 && fontstyle == FONT_STYLE_NORMAL)
+    extern const uint8_t calibri_8ptBitmaps[];
+  if(fontname == FONT_NAME_CALIBRI && fontsize == FONT_SIZE_10 && fontstyle == FONT_STYLE_NORMAL)
+    extern const uint8_t calibri_10ptBitmaps[];
+  if(fontname == FONT_NAME_CALIBRI && fontsize == FONT_SIZE_12 && fontstyle == FONT_STYLE_NORMAL)
+    extern const uint8_t calibri_12ptBitmaps[];
+  
+    extern const uint8_t calibri_8ptBoldBitmaps[];
+    extern const uint8_t calibri_10ptBoldBitmaps[];
+    extern const uint8_t calibri_12ptBoldBitmaps[];
+    extern const uint8_t calibri_8ptItalicBitmaps[];
+    extern const uint8_t calibri_10ptItalicBitmaps[];
+    extern const uint8_t calibri_12ptItalicBitmaps[];
+    extern const uint8_t consolas_8ptBitmaps[]; 
+    extern const uint8_t consolas_10ptBitmaps[];
+    extern const uint8_t consolas_12ptBitmaps[];
+    extern const uint8_t consolas_8ptBoldBitmaps[];
+    extern const uint8_t consolas_10ptBoldBitmaps[];
+    extern const uint8_t consolas_12ptBoldBitmaps[];
+    extern const uint8_t consolas_8ptItalicBitmaps[];
+    extern const uint8_t consolas_10ptItalicBitmaps[];
+    extern const uint8_t consolas_12ptItalicBitmaps[];
+    extern const uint8_t blackadderITC_8ptBitmaps[];
+    extern const uint8_t blackadderITC_10ptBitmaps[];
+    extern const uint8_t blackadderITC_12ptBitmaps[];
+    extern const uint8_t blackadderITC_14ptBitmaps[];
+    extern const uint8_t blackadderITC_8ptBoldBitmaps[];
+    extern const uint8_t blackadderITC_10ptBoldBitmaps[];
+    extern const uint8_t blackadderITC_12ptBoldBitmaps[];
+    extern const uint8_t blackadderITC_14ptBoldBitmaps[];
+    extern const uint8_t blackadderITC_8ptItalicBitmaps[];
+    extern const uint8_t blackadderITC_10ptItalicBitmaps[];
+    extern const uint8_t blackadderITC_12ptItalicBitmaps[];
+    extern const uint8_t blackadderITC_14ptItalicBitmaps[];
+
+
+  int CharToDraw = API_ascii_determine((int)text)
+
+  
+
+
+
+}
+
 int API_draw_rectangle(int x, int y, int width, int height, int color, int filled, int reserved, int reserved2)
 {
   int error_code = 0;

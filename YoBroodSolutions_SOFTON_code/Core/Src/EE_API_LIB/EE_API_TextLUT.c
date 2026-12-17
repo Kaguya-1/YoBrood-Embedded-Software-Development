@@ -1,6 +1,31 @@
 #include "EE_API.h"
 
 
+// LookUpTable (LUT) to find which character belongs to each ascii character
+int API_ascii_determine(int AsciiChar)
+{
+    int error = 0;
+    int ReturnVal = 0;
+
+    if(AsciiChar == ASCII_TABLE_SPACE_CHAR)
+    {
+        ReturnVal = LUT_TABLE_SPACE_CHAR;
+    }
+    if(AsciiChar >= ASCII_TABLE_CHAR_START && AsciiChar <= ASCII_TABLE_CHAR_END)
+    {
+        ReturnVal = AsciiChar - ASCII_TABLE_CHAR_OFFSET;
+    } 
+
+    if(ReturnVal >= 0 && ReturnVal <= 93)
+    {
+        return ReturnVal;
+    } 
+    else 
+    {
+        return error;
+    }
+}
+
 
 //Calibri
 
