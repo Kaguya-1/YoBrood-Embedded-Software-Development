@@ -55,7 +55,7 @@ int LOGIC_data_validation(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH], int parame
 // Call the API function for drawing a line
 int LOGIC_APIcommand_line(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
-   enum 
+    enum 
     {
         COMMAND_NAME,
         X1_PARAM,
@@ -65,6 +65,12 @@ int LOGIC_APIcommand_line(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         COLOR_PARAM,
         THICKNESS_PARAM
     };
+
+    for(int i = X1_PARAM; i < LINE_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i]) && i != COLOR_PARAM) //check if the parameter is a number, except for the color parameter
+            return 214; //return error code for invalid parameter type
+    }
     
     int x1 = atoi(data[X1_PARAM]);
     int y1 = atoi(data[Y1_PARAM]);
@@ -309,4 +315,26 @@ bool LOGIC_LUT_helper(char* input, char* target)
         length--;
     
     return (length == strlen(target) && strncmp(input, target, length) == 0); //check if length of input matches target and if the strings are equal
+}
+
+bool LOGIC_param_isInt(const char* str)
+{
+    if (str == NULL || *str == '\0')
+        return false;
+
+    bool digit_detected = false; // Flag to check if at least one digit is present
+
+    while (*str)
+    {
+        if (!isdigit((unsigned char)*str) && !isspace((unsigned char)*str))
+            return false;
+        else if (isdigit((unsigned char)*str))
+            digit_detected = true;
+        str++;
+    }
+    if (!digit_detected) //check if at least one digit was detected
+        return false;
+
+    digit_detected = false; //reset the digit_detected flag for the next iteration
+    return true;
 }

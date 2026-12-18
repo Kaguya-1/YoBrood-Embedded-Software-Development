@@ -125,6 +125,7 @@ int LOGIC_color_lookup(char* color_name);
 int LOGIC_font_lookup(char* font_input);
 int LOGIC_font_style_lookup(char* font_style_input);
 bool LOGIC_LUT_helper(char* input, char* target);
+bool LOGIC_param_isInt(const char* str);
 
 #ifdef TEST_CALLS
     int LOGIC_run_test(void);
