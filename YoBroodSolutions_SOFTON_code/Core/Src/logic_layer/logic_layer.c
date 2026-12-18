@@ -103,6 +103,13 @@ int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         COLOR_PARAM,
         FILLED_PARAM
     };
+
+    for(int i = X_PARAM; i < RECT_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i]) && i != COLOR_PARAM) //check if the parameter is a number, except for the color parameter
+            return 214; //return error code for invalid parameter type
+    }
+
     int x = atoi(data[X_PARAM]);
     int y = atoi(data[Y_PARAM]);
     int width = atoi(data[WIDTH_PARAM]);
@@ -118,7 +125,7 @@ int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     else if (LOGIC_LUT_helper(data[FILLED_PARAM], "1"))
         filled = 1;
     else
-        return 214; //return error code for invalid filled parameter
+        return 215; //return error code for invalid filled parameter
 
 
     API_draw_rectangle(x, y, width, height, color, filled, 0, 0); //call the API function to draw the rectangle with the transformed data
@@ -139,6 +146,12 @@ int LOGIC_APIcommand_text(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         FONT_SIZE_PARAM,
         FONT_STYLE_PARAM
     };
+
+    for(int i = X_PARAM; i < TEXT_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i]) && i != COLOR_PARAM && i != FONT_SIZE_PARAM && i != FONT_STYLE_PARAM && i != TEXT_STRING_PARAM) //check if the parameter is a number, except for the color and font size parameters
+            return 214; //return error code for invalid parameter type
+    }
 
     int x = atoi(data[X_PARAM]);
     int y = atoi(data[Y_PARAM]);
@@ -172,6 +185,12 @@ int LOGIC_APIcommand_bitmap(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         X_PARAM,
         Y_PARAM
     };
+
+    for(int i = NR_PARAM; i < BITMAP_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i])) //check if the parameter is a number, except for the color parameter
+            return 214; //return error code for invalid parameter type
+    }
 
     int nr = atoi(data[NR_PARAM]);
     int x = atoi(data[X_PARAM]);
@@ -207,6 +226,9 @@ int LOGIC_APIcommand_wait(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         TIME_PARAM
     };
 
+    if(!LOGIC_param_isInt(data[TIME_PARAM])) //check if the parameter is a number
+        return 214; //return error code for invalid parameter type
+
     int time = atoi(data[TIME_PARAM]);
 
     //API_wait(time); //call the API function to wait
@@ -222,6 +244,12 @@ int LOGIC_APIcommand_repeat(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
         PAST_COMMAND_COUNT_PARAM,
         REPEAT_COUNT_PARAM
     };
+
+    for(int i = PAST_COMMAND_COUNT_PARAM; i < REPEAT_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i])) //check if the parameter is a number
+            return 214; //return error code for invalid parameter type
+    }
 
     int command_count = atoi(data[PAST_COMMAND_COUNT_PARAM]); //convert the second parameter to an integer for the number of previous commands to repeat
     int repeat = atoi(data[REPEAT_COUNT_PARAM]); //convert the third parameter to an integer for the repeat count
