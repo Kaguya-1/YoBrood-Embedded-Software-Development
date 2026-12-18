@@ -22,9 +22,9 @@ static const ValidationLUT_t validationLUT[] =
     {"bitmap", BITMAP_PARAM_COUNT, 204, LOGIC_APIcommand_bitmap},
     {"clearscreen", CLEARSCREEN_PARAM_COUNT, 205, LOGIC_APIcommand_clearscreen},
     {"wacht", WAIT_PARAM_COUNT, 206, LOGIC_APIcommand_wait},
-    // {"herhaal", REPEAT_PARAM_COUNT, 207, LOGIC_APIcommand_repeat},
-    // {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
-    // {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
+    {"herhaal", REPEAT_PARAM_COUNT, 207, LOGIC_APIcommand_repeat},
+    {"cirkel", CIRCLE_PARAM_COUNT, 208, LOGIC_APIcommand_circle},
+    {"figuur", FIGURE_PARAM_COUNT, 209, LOGIC_APIcommand_figure}
 };
 
 
@@ -127,8 +127,10 @@ int LOGIC_APIcommand_rect(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     else
         return 215; //return error code for invalid filled parameter
 
+    int reserved1 = 0; //reserved for future use, currently not used
+    int reserved2 = 0; //reserved for future use, currently not used
 
-    API_draw_rectangle(x, y, width, height, color, filled, 0, 0); //call the API function to draw the rectangle with the transformed data
+    API_draw_rectangle(x, y, width, height, color, filled, reserved1, reserved2); //call the API function to draw the rectangle with the transformed data
 
     return 0;
 }
@@ -170,8 +172,10 @@ int LOGIC_APIcommand_text(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     int font_style = LOGIC_font_style_lookup(data[FONT_STYLE_PARAM]);
     if (font_style == 213) //check if the font style lookup returned an error code
         return 213; //return error code for unknown font style
+    
+    int reserved = 0; //reserved for future use, currently not used
 
-    //API_draw_text(x, y, text, color, font, font_size, font_style); //call the API function to draw the text with the transformed data
+    //API_draw_text(x, y, text, color, font, font_size, font_style, reserved); //call the API function to draw the text with the transformed data
 
     return 0;
 }
@@ -181,9 +185,9 @@ int LOGIC_APIcommand_bitmap(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     enum 
     {
         COMMAND_NAME,
-        NR_PARAM,
         X_PARAM,
-        Y_PARAM
+        Y_PARAM,
+        NR_PARAM
     };
 
     for(int i = NR_PARAM; i < BITMAP_PARAM_COUNT; i++)
@@ -192,11 +196,11 @@ int LOGIC_APIcommand_bitmap(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
             return 214; //return error code for invalid parameter type
     }
 
-    int nr = atoi(data[NR_PARAM]);
     int x = atoi(data[X_PARAM]);
     int y = atoi(data[Y_PARAM]);
+    int nr = atoi(data[NR_PARAM]);
 
-    //API_draw_bitmap(nr, x, y); //call the API function to draw the bitmap with the transformed data
+    //API_draw_bitmap(x, y, nr); //call the API function to draw the bitmap with the transformed data
 
     return 0;
 }
@@ -236,7 +240,7 @@ int LOGIC_APIcommand_wait(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
     return 0;
 }
 
-int LOGIC_APIcommand_repeat(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+int LOGIC_APIcommand_repeat(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 {
     enum 
     {
@@ -253,6 +257,85 @@ int LOGIC_APIcommand_repeat(const char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
 
     int command_count = atoi(data[PAST_COMMAND_COUNT_PARAM]); //convert the second parameter to an integer for the number of previous commands to repeat
     int repeat = atoi(data[REPEAT_COUNT_PARAM]); //convert the third parameter to an integer for the repeat count
+
+    int reserved = 0; //reserved for future use, currently not used
+
+    //API_repeat_commands(command_count, repeat, reserved); //call the API function to repeat the previous commands
+}
+
+int LOGIC_APIcommand_circle(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+{
+    enum 
+    {
+        COMMAND_NAME,
+        X_PARAM,
+        Y_PARAM,
+        RADIUS_PARAM,
+        COLOR_PARAM,
+    };
+
+    for(int i = X_PARAM; i < CIRCLE_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i]) && i != COLOR_PARAM) //check if the parameter is a number, except for the color parameter
+            return 214; //return error code for invalid parameter type
+    }
+
+    int x = atoi(data[X_PARAM]);
+    int y = atoi(data[Y_PARAM]);
+    int radius = atoi(data[RADIUS_PARAM]);
+
+    int color = LOGIC_color_lookup(data[COLOR_PARAM]);
+    if (color == 211) //check if the color lookup returned an error code
+        return 211; //return error code for unknown color
+    
+    int reserved = 0; //reserved for future use, currently not used
+
+    //API_draw_circle(x, y, radius, color, reserved); //call the API function to draw the circle with the transformed data
+}
+
+int LOGIC_APIcommand_figure(char data[][MAX_COMMAND_ARRAY_WORD_LENGTH])
+{
+    enum 
+    {
+        COMMAND_NAME,
+        X_PARAM,
+        Y_PARAM,
+        X2_PARAM,
+        Y2_PARAM,
+        X3_PARAM,
+        Y3_PARAM,
+        X4_PARAM,
+        Y4_PARAM,
+        X5_PARAM,
+        Y5_PARAM,
+        COLOR_PARAM,
+
+    };
+
+    for(int i = X_PARAM; i < FIGURE_PARAM_COUNT; i++)
+    {
+        if(!LOGIC_param_isInt(data[i]) && i != COLOR_PARAM) //check if the parameter is a number, except for the color parameter
+            return 214; //return error code for invalid parameter type
+    }
+
+    int x = atoi(data[X_PARAM]);
+    int y = atoi(data[Y_PARAM]);
+    int x2 = atoi(data[X2_PARAM]);
+    int y2 = atoi(data[Y2_PARAM]);
+    int x3 = atoi(data[X3_PARAM]);
+    int y3 = atoi(data[Y3_PARAM]);
+    int x4 = atoi(data[X4_PARAM]);
+    int y4 = atoi(data[Y4_PARAM]);
+    int x5 = atoi(data[X5_PARAM]);
+    int y5 = atoi(data[Y5_PARAM]);
+
+    int color = LOGIC_color_lookup(data[COLOR_PARAM]);
+    if (color == 211) //check if the color lookup returned an error code
+        return 211; //return error code for unknown color
+
+    int reserved = 0; //reserved for future use, currently not used
+
+    //API_draw_figure(x, y, x2, y2, x3, y3, x4, y4, x5, y5, color, reserved); //call the API function to draw the figure with the transformed data
 }
 
 int LOGIC_color_lookup(char* color_input)

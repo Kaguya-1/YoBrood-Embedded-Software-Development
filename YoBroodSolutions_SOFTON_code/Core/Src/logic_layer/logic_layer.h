@@ -26,13 +26,13 @@
 //define for the expected parameter count for each command
 #define LINE_PARAM_COUNT 8
 #define RECT_PARAM_COUNT 9
-#define TEXT_PARAM_COUNT 8
+#define TEXT_PARAM_COUNT 9
 #define BITMAP_PARAM_COUNT 4
 #define CLEARSCREEN_PARAM_COUNT 2
 #define WAIT_PARAM_COUNT 2
-#define REPEAT_PARAM_COUNT 3
-#define CIRCLE_PARAM_COUNT 5
-#define FIGURE_PARAM_COUNT 12
+#define REPEAT_PARAM_COUNT 4
+#define CIRCLE_PARAM_COUNT 6
+#define FIGURE_PARAM_COUNT 13
 
 #define LINE_COLOR_PARAM_INDEX 5
 #define RECT_COLOR_PARAM_INDEX 5
@@ -112,15 +112,17 @@ typedef struct
 
 //function prototypes for logic layer
 int LOGIC_data_validation(char [][MAX_COMMAND_ARRAY_WORD_LENGTH], int parameter_count);
+
 int LOGIC_APIcommand_line(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_rect(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_text(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_bitmap(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_clearscreen(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
 int LOGIC_APIcommand_wait(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-int LOGIC_APIcommand_repeat(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-// int LOGIC_APIcommand_circle(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
-// int LOGIC_APIcommand_figure(const char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_repeat(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_circle(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+int LOGIC_APIcommand_figure(char [][MAX_COMMAND_ARRAY_WORD_LENGTH]);
+
 int LOGIC_color_lookup(char* color_name);
 int LOGIC_font_lookup(char* font_input);
 int LOGIC_font_style_lookup(char* font_style_input);
