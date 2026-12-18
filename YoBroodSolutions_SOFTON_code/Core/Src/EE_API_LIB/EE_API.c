@@ -51,10 +51,13 @@ void API_Init(void)
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
 }
 
-int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname, int fontsize, int fontstyle, int reserved)
+static const FontEntry fontTable[] =
 {
-    return 0;
-}
+  {FONT_NAME_CALIBRI, FONT_SIZE_8, FONT_STYLE_NORMAL, calibri_8ptDescriptors, calibri_8ptFontInfo, calibri_8ptBitmaps},
+  {FONT_NAME_CALIBRI, FONT_SIZE_10, FONT_STYLE_NORMAL, calibri_10ptDescriptors, calibri_10ptFontInfo, calibri_10ptBitmaps}
+};
+
+
 
 int API_clearscreen(int color)
 {
@@ -106,6 +109,32 @@ API_draw_text(int x_lup, int y_lup, int color, char *text, int fontname, int fon
   // Stap 3 is deze info invullen en maybe een switch case of if statement doen om de juiste array aan te roepen
   // Stap 4 is itereren door de array obv de beginpositie en hoe lang deze duurt obv van de char width
 
+     uint8_t name;
+   uint8_t size;
+   uint8_t style;
+   const FONT_INFO* bitmapLocationLUT;
+   const FONT_CHAR_INFO* fontDescriptor;
+   const uint8_t* bitmaps;
+
+  int CharArrayOffset = 0;
+  int CharWidth = 0;
+  int* CharArrayLocation = 0;
+
+  int count = sizeof(fontTable) / sizeof(fontTable[0]);
+  for(int i = 0; i < count; i++)
+  {
+    if(fontTable[i].name == name && fontTable[i].size == size && fontTable[i].style == style)
+    {
+      CharArrayOffset = fontTable[i].bitmapLocationLUT[CharToDisplay][0];
+      CharWidth = fontTable[i].bitmapLocationLUT[CharToDisplay][1];
+      CharArrayLocation = fontTable[i].bitmaps[CharArrayOffset];
+    }
+  }
+
+  
+
+
+
   fontstyle
  0 = normaal
  1 = vet
@@ -131,7 +160,7 @@ API_draw_text(int x_lup, int y_lup, int color, char *text, int fontname, int fon
     extern const uint8_t calibri_10ptBitmaps[];
   if(fontname == FONT_NAME_CALIBRI && fontsize == FONT_SIZE_12 && fontstyle == FONT_STYLE_NORMAL)
     extern const uint8_t calibri_12ptBitmaps[];
-  
+
     extern const uint8_t calibri_8ptBoldBitmaps[];
     extern const uint8_t calibri_10ptBoldBitmaps[];
     extern const uint8_t calibri_12ptBoldBitmaps[];

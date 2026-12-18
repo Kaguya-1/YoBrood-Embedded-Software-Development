@@ -305,6 +305,39 @@ extern bool VGA_VideoFrameActive;
 #define FONT_NAME_BLACKADDER 2
 
 
+
+
+// Struct that is used to select the correct font
+typedef struct
+{
+   uint8_t name;
+   uint8_t size;
+   uint8_t style;
+   const FONT_INFO* bitmapLocationLUT;
+   const FONT_CHAR_INFO* fontDescriptor;
+   const uint8_t* bitmaps;
+} FontEntry;
+
+
+typedef struct
+{
+    const uint8_t Char_width;   // Width of the character in pixels
+    const uint16_t Start_index;     // Starting index of the array, tells code where the character starts
+} FONT_CHAR_INFO;
+
+typedef struct
+{
+    const uint8_t heightPages;       // Hoogte (in bytes of pixels)
+    const uint8_t startChar;         // Eerste karakter (bijv. '!')
+    const uint8_t endChar;           // Laatste karakter (bijv. '~')
+    const uint8_t spacePixels;       // Breedte van een spatie in pixels
+    const FONT_CHAR_INFO *charInfo;  // Pointer naar de descriptor-tabel
+    const uint8_t *data;             // Pointer naar de bitmap-array
+} FONT_INFO;
+
+
+int API_ascii_determine(int AsciiChar);
+
 extern const uint8_t calibri_8ptBitmaps[];
 extern const uint8_t calibri_10ptBitmaps[];
 extern const uint8_t calibri_12ptBitmaps[];
@@ -336,22 +369,7 @@ extern const uint8_t blackadderITC_10ptItalicBitmaps[];
 extern const uint8_t blackadderITC_12ptItalicBitmaps[];
 extern const uint8_t blackadderITC_14ptItalicBitmaps[];
 
-
-typedef struct
-{
-    const uint8_t Char_width;   // Width of the character in pixels
-    const uint16_t Start_index;     // Starting index of the array, tells code where the character starts
-} FONT_CHAR_INFO;
-
-typedef struct
-{
-    const uint8_t heightPages;       // Hoogte (in bytes of pixels)
-    const uint8_t startChar;         // Eerste karakter (bijv. '!')
-    const uint8_t endChar;           // Laatste karakter (bijv. '~')
-    const uint8_t spacePixels;       // Breedte van een spatie in pixels
-    const FONT_CHAR_INFO *charInfo;  // Pointer naar de descriptor-tabel
-    const uint8_t *data;             // Pointer naar de bitmap-array
-} FONT_INFO;
+extern const FONT_CHAR_INFO calibri_8ptDescriptors[];
 
 
-int API_ascii_determine(int AsciiChar);
+extern const FONT_INFO calibri_8ptFontInfo;
